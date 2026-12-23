@@ -33,3 +33,4 @@ coverage/
 
 # Local lock leftover
 .node_modules.lock
+.grok/preview.pid
