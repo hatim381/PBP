@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EpreuveList } from "@/components/epreuve-list";
+import { safeListTournaments } from "@/lib/safe-list";
 import { PublicShell } from "@/components/layout/public-shell";
 import { MatchCard } from "@/components/match-card";
 import { SeasonBoard } from "@/components/season-board";
@@ -12,7 +13,7 @@ import { AG, SEASON, TERRAIN, isPast, monthShort, todayInParis, weekdayShort } f
 import { getTournamentPublic, listTournaments, type ListedTournament } from "@/lib/server/api-public";
 
 export const Route = createFileRoute("/")({
-  loader: async () => ({ list: await listTournaments(), today: todayInParis() }),
+  loader: async () => ({ list: await safeListTournaments(), today: todayInParis() }),
   component: Home,
 });
 
@@ -68,8 +69,8 @@ function Home() {
           <div>
             <h2 className="font-display text-5xl sm:text-6xl">Assemblée générale le 15 janvier</h2>
             <p className="mt-3 max-w-prose text-lg">
-              Vendredi à 19h30, au mawaid Masdjeed. Tous les membres sont conviés au dîner. Merci de vous inscrire auprès
-              du bureau. Topi obligatoire.
+              Vendredi à 19h30, au mawaid Masdjeed. Tous les membres sont conviés au dîner. Pour vous inscrire,
+              répondez au sondage dans le groupe WhatsApp. Topi obligatoire.
             </p>
             <Button asChild className="mt-5">
               <Link to="/ag">Voir l'invitation</Link>

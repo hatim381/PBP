@@ -1,12 +1,23 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { EventKind, SeasonEvent } from "@/lib/season";
 
 const FONT = '"Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif';
 const COLORS = {
-  sky: 0xe9edf0, chalk: 0xf6f5f2, ink: 0x1a2233, volet: 0x17479e, bois: 0x75503a, boisDark: 0x533625,
-  brique: 0xc22f3a, thuya: 0x2f4a2c, portail: 0x2c7d6d, beton: 0xb4b1aa, cloture: 0x7d4a3f, miqaat: 0x1f6b4a,
+  sky: 0xe9edf0,
+  chalk: 0xf6f5f2,
+  ink: 0x1a2233,
+  volet: 0x17479e,
+  bois: 0x75503a,
+  boisDark: 0x533625,
+  brique: 0xc22f3a,
+  thuya: 0x2f4a2c,
+  portail: 0x2c7d6d,
+  beton: 0xb4b1aa,
+  cloture: 0x7d4a3f,
+  miqaat: 0x1f6b4a,
 };
 
 export type SceneHandle = {
@@ -95,9 +106,45 @@ function textSprite(text: string, opts: { color: string; height: number; px?: nu
 
 /* ---------- Base commune : rendu, lumière, boucle ---------- */
 
+/** Regroupe les pièces fixes par matière : quelques tracés au lieu de plusieurs centaines. */
+function bake(group: THREE.Group) {
+  group.updateMatrixWorld(true);
+  const sets = new Map<
+    string,
+    { mat: THREE.Material; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }
+  >();
+  const out = new THREE.Group();
+  group.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    if ((o as THREE.InstancedMesh).isInstancedMesh) {
+      const c = m.clone();
+      m.matrixWorld.decompose(c.position, c.quaternion, c.scale);
+      out.add(c);
+      return;
+    }
+    const mat = m.material as THREE.Material;
+    const key = `${mat.uuid}${m.castShadow}${m.receiveShadow}`;
+    const set = sets.get(key) ?? { mat, cast: m.castShadow, receive: m.receiveShadow, geos: [] };
+    const geo = m.geometry.clone();
+    set.geos.push(geo.applyMatrix4(m.matrixWorld));
+    m.geometry.dispose();
+    sets.set(key, set);
+  });
+  for (const s of sets.values()) {
+    const mesh = new THREE.Mesh(mergeGeometries(s.geos), s.mat);
+    mesh.castShadow = s.cast;
+    mesh.receiveShadow = s.receive;
+    out.add(mesh);
+  }
+  return out;
+}
+
+const isPhone = () => matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
+
 function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isPhone() ? 1.6 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -118,7 +165,7 @@ function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.9);
   sun.position.set(-18, 30, 16);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(isPhone() ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 28, bottom: -28, near: 5, far: 90 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
@@ -158,13 +205,19 @@ function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
       raf = requestAnimationFrame(loop);
     }
   };
+  // Contexte graphique repris par le téléphone : on redessine au retour.
+  el.addEventListener("webglcontextlost", (e) => e.preventDefault());
+  el.addEventListener("webglcontextrestored", () => wake());
   controls.addEventListener("change", wake);
   controls.addEventListener("start", wake);
 
   let onResize: (aspect: number) => void = () => {};
+  let size = "";
   const resize = () => {
-    const w = host.clientWidth || 1;
-    const h = host.clientHeight || 1;
+    const w = host.clientWidth;
+    const h = host.clientHeight;
+    if (!w || !h || size === `${w}x${h}`) return;
+    size = `${w}x${h}`;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     onResize(w / h);
@@ -179,7 +232,14 @@ function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
   io.observe(host);
 
   return {
-    renderer, scene, camera, controls, el, ticks, wake, sun,
+    renderer,
+    scene,
+    camera,
+    controls,
+    el,
+    ticks,
+    wake,
+    sun,
     start(cb: (aspect: number) => void) {
       onResize = cb;
       resize();
@@ -210,6 +270,7 @@ function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
       env.dispose();
       pmrem.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       el.remove();
     },
   };
@@ -231,7 +292,15 @@ function buildSite(gx: number, gz: number) {
   const site = new THREE.Group();
   const gravel = gravelTexture();
   gravel.repeat.set(gx / 5, gz / 5);
-  const ground = box(gx * 2, 0.6, gz * 2, new THREE.MeshStandardMaterial({ map: gravel, bumpMap: gravel, bumpScale: 1.2, roughness: 1 }), 0, -0.3, 0);
+  const ground = box(
+    gx * 2,
+    0.6,
+    gz * 2,
+    new THREE.MeshStandardMaterial({ map: gravel, bumpMap: gravel, bumpScale: 1.2, roughness: 1 }),
+    0,
+    -0.3,
+    0,
+  );
   ground.castShadow = false;
   site.add(ground);
   // Socle de la maquette
@@ -252,7 +321,12 @@ function buildSite(gx: number, gz: number) {
     const m = new THREE.Matrix4();
     for (let i = 0; i < n; i += 1) slats.setMatrixAt(i, m.makeTranslation(-len / 2 + 0.21 + i * 0.42, 0.95, 0));
     slats.castShadow = true;
-    g.add(slats, box(len, 0.09, 0.12, slat, 0, 0.6, 0), box(len, 0.09, 0.12, slat, 0, 1.32, 0), box(len, 0.3, 0.2, post, 0, 0.15, 0));
+    g.add(
+      slats,
+      box(len, 0.09, 0.12, slat, 0, 0.6, 0),
+      box(len, 0.09, 0.12, slat, 0, 1.32, 0),
+      box(len, 0.3, 0.2, post, 0, 0.15, 0),
+    );
     const k = Math.round(len / 4);
     for (let i = 0; i <= k; i += 1) g.add(box(0.3, 1.8, 0.3, post, -len / 2 + (len * i) / k, 0.9, 0));
     g.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
@@ -284,7 +358,15 @@ function buildSite(gx: number, gz: number) {
     m.castShadow = true;
     site.add(m);
   };
-  for (const [x, h] of [[-0.86, 7], [-0.74, 8.6], [-0.62, 8], [-0.5, 9], [-0.38, 7.6], [0.52, 6.2], [0.6, 7]] as const)
+  for (const [x, h] of [
+    [-0.86, 7],
+    [-0.74, 8.6],
+    [-0.62, 8],
+    [-0.5, 9],
+    [-0.38, 7.6],
+    [0.52, 6.2],
+    [0.6, 7],
+  ] as const)
     tree(x * gx, back + 1.7 + r() * 0.5 - 0.3 + (x > 0 ? 0.1 : 0), h * 0.72);
 
   // Bâtiment crème à volets bleus et hangar
@@ -305,12 +387,20 @@ function buildSite(gx: number, gz: number) {
 
   // Lampadaires, bancs
   const metal = std(0x3f6f8c, 0.4, 0.6);
-  for (const [x, z] of [[-gx + 1.2, back + 1.2], [gx - 6, back + 1.4], [gx - 5.8, gz - 1.4]] as const) {
+  for (const [x, z] of [
+    [-gx + 1.2, back + 1.2],
+    [gx - 6, back + 1.4],
+    [gx - 5.8, gz - 1.4],
+  ] as const) {
     site.add(box(0.14, 6, 0.14, metal, x, 3, z), box(1.3, 0.12, 0.3, metal, x + (x < 0 ? 0.6 : -0.6), 6, z));
   }
   const wood = std(0x8a6244, 0.8);
   for (const z of [-gz * 0.3, gz * 0.25]) {
-    site.add(box(0.7, 0.1, 2.6, wood, gx - 6.1, 0.6, z), box(0.5, 0.55, 0.16, post, gx - 6.1, 0.28, z - 0.9), box(0.5, 0.55, 0.16, post, gx - 6.1, 0.28, z + 0.9));
+    site.add(
+      box(0.7, 0.1, 2.6, wood, gx - 6.1, 0.6, z),
+      box(0.5, 0.55, 0.16, post, gx - 6.1, 0.28, z - 0.9),
+      box(0.5, 0.55, 0.16, post, gx - 6.1, 0.28, z + 0.9),
+    );
   }
   return site;
 }
@@ -322,16 +412,33 @@ function buildLanes(count: number, len: number, width: number) {
     const z = (i - count / 2) * width;
     // Une poutre par tronçon : le joint entre deux madriers reste visible.
     const n = 4;
-    for (let k = 0; k < n; k += 1) g.add(box(len / n - 0.05, 0.34, 0.3, top, -len / 2 + (len / n) * (k + 0.5), 0.17, z));
+    for (let k = 0; k < n; k += 1)
+      g.add(box(len / n - 0.05, 0.34, 0.3, top, -len / 2 + (len / n) * (k + 0.5), 0.17, z));
   }
   for (const x of [-len / 2, len / 2]) g.add(box(0.3, 0.34, count * width + 0.3, top, x, 0.17, 0));
   return g;
 }
 
 function bouleMaterial(kind: EventKind, groove: THREE.Texture) {
-  if (kind === "concours") return new THREE.MeshStandardMaterial({ color: 0x6f7783, metalness: 0.8, roughness: 0.36, bumpMap: groove, bumpScale: 0.7, envMapIntensity: 1.7 });
-  if (kind === "ligue") return new THREE.MeshStandardMaterial({ color: 0x1d55bd, metalness: 0.55, roughness: 0.25, bumpMap: groove, bumpScale: 0.5 });
-  if (kind === "entrainement") return new THREE.MeshStandardMaterial({ color: 0xf4f2ec, metalness: 0.05, roughness: 0.4 });
+  if (kind === "concours")
+    return new THREE.MeshStandardMaterial({
+      color: 0x6f7783,
+      metalness: 0.8,
+      roughness: 0.36,
+      bumpMap: groove,
+      bumpScale: 0.7,
+      envMapIntensity: 1.7,
+    });
+  if (kind === "ligue")
+    return new THREE.MeshStandardMaterial({
+      color: 0x1d55bd,
+      metalness: 0.55,
+      roughness: 0.25,
+      bumpMap: groove,
+      bumpScale: 0.5,
+    });
+  if (kind === "entrainement")
+    return new THREE.MeshStandardMaterial({ color: 0xf4f2ec, metalness: 0.05, roughness: 0.4 });
   return new THREE.MeshStandardMaterial({ color: 0x9a6a48, metalness: 0.1, roughness: 0.42 });
 }
 
@@ -340,7 +447,14 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 
 /* ---------- Calendrier : une piste par mois ---------- */
 
-const RADIUS: Record<EventKind, number> = { concours: 0.88, ligue: 0.7, entrainement: 0.6, club: 0.7, ozoir: 0.7, miqaat: 0 };
+const RADIUS: Record<EventKind, number> = {
+  concours: 0.88,
+  ligue: 0.7,
+  entrainement: 0.6,
+  club: 0.7,
+  ozoir: 0.7,
+  miqaat: 0,
+};
 
 export async function mountCalendar(
   host: HTMLElement,
@@ -360,9 +474,9 @@ export async function mountCalendar(
   const LEN = 31;
   const W = 3.1;
   const n = opts.months.length;
-  const site = buildSite(LEN / 2 + 9, (n * W) / 2 + 5.5);
+  const site = bake(buildSite(LEN / 2 + 9, (n * W) / 2 + 5.5));
   site.position.set(1.4, 0, -1.6);
-  scene.add(site, buildLanes(n, LEN, W));
+  scene.add(site, bake(buildLanes(n, LEN, W)));
 
   const laneZ = (i: number) => (i - (n - 1) / 2) * W;
   opts.months.forEach((m, i) => {
@@ -374,8 +488,17 @@ export async function mountCalendar(
   });
 
   const groove = grooveTexture();
-  const sphere = new THREE.SphereGeometry(1, 40, 28);
-  type Item = { id: string; mesh: THREE.Object3D; home: THREE.Vector3; r: number; t0: number; hop: number; lift: number; miqaat: boolean };
+  const sphere = new THREE.SphereGeometry(1, 28, 20);
+  type Item = {
+    id: string;
+    mesh: THREE.Object3D;
+    home: THREE.Vector3;
+    r: number;
+    t0: number;
+    hop: number;
+    lift: number;
+    miqaat: boolean;
+  };
   const items: Item[] = [];
   const hits: THREE.Mesh[] = [];
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -410,17 +533,24 @@ export async function mountCalendar(
         ball.scale.setScalar(r);
         ball.rotation.set(day, day * 2, 0);
         ball.castShadow = true;
-        const label = textSprite(String(day), { color: e.kind === "entrainement" ? "#1a2233" : "#ffffff", height: r * 1.25 });
+        const label = textSprite(String(day), {
+          color: e.kind === "entrainement" ? "#1a2233" : "#ffffff",
+          height: r * 1.25,
+        });
         label.userData.num = true;
         group.add(ball, label);
         const k = counters.get(lane) ?? 0;
         counters.set(lane, k + 1);
         home = new THREE.Vector3(x, r, laneZ(lane) + (e.end ? 0.45 : k % 2 ? 0.72 : 0.2));
       }
-      if (past) group.traverse((o) => {
-        const mat = (o as THREE.Mesh).material as THREE.Material | undefined;
-        if (mat) { mat.transparent = true; mat.opacity = 0.45; }
-      });
+      if (past)
+        group.traverse((o) => {
+          const mat = (o as THREE.Mesh).material as THREE.Material | undefined;
+          if (mat) {
+            mat.transparent = true;
+            mat.opacity = 0.45;
+          }
+        });
       group.position.copy(home);
       const hit = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 1.25, 0.6), 8, 6), hitMat);
       hit.userData.id = e.id;
@@ -466,17 +596,20 @@ export async function mountCalendar(
     const az = Math.atan2(camera.position.x - target.x, camera.position.z - target.z);
     controls.minAzimuthAngle = az - 0.75;
     controls.maxAzimuthAngle = az + 0.75;
-    for (const o of scene.children) if (o.userData.month) {
-      o.position.x = portrait ? -LEN / 2 - 1.6 : -LEN / 2 - 3;
-      const k = portrait ? 0.62 : 1;
-      const base = (o.userData.base ??= (o as THREE.Sprite).scale.clone()) as THREE.Vector3;
-      o.scale.set(base.x * k, base.y * k, 1);
-    }
+    for (const o of scene.children)
+      if (o.userData.month) {
+        o.position.x = portrait ? -LEN / 2 - 1.6 : -LEN / 2 - 3;
+        const k = portrait ? 0.62 : 1;
+        const base = (o.userData.base ??= (o as THREE.Sprite).scale.clone()) as THREE.Vector3;
+        o.scale.set(base.x * k, base.y * k, 1);
+      }
     // Au téléphone, les chiffres sont agrandis par rapport aux boules.
-    for (const it of items) for (const o of it.mesh.children) if (o.userData.num) {
-      const base = (o.userData.base ??= o.scale.clone()) as THREE.Vector3;
-      o.scale.copy(base).multiplyScalar(portrait ? 1.35 : 1);
-    }
+    for (const it of items)
+      for (const o of it.mesh.children)
+        if (o.userData.num) {
+          const base = (o.userData.base ??= o.scale.clone()) as THREE.Vector3;
+          o.scale.copy(base).multiplyScalar(portrait ? 1.35 : 1);
+        }
     controls.update();
   };
   stage.start(frame);
@@ -486,7 +619,9 @@ export async function mountCalendar(
   const order = items.filter((i) => !i.miqaat).sort((a, b) => a.home.z - b.home.z || a.home.x - b.home.x);
   const throwIn = () => {
     clock = 0;
-    order.forEach((it, i) => { it.t0 = 0.15 + i * 0.055; });
+    order.forEach((it, i) => {
+      it.t0 = 0.15 + i * 0.055;
+    });
   };
   if (reducedMotion()) clock = 99;
   else throwIn();
@@ -508,15 +643,24 @@ export async function mountCalendar(
         p.x = THREE.MathUtils.lerp(-LEN / 2 - 7, it.home.x, e);
         p.z = it.home.z;
         const air = Math.max(0, 1 - k / 0.62);
-        p.y = it.home.y + Math.sin(Math.PI * Math.min(k / 0.62, 1)) * 5 * (air > 0 ? 1 : 0) + (k > 0.62 ? Math.abs(Math.sin((k - 0.62) * 14)) * 0.45 * (1 - k) : 0);
+        p.y =
+          it.home.y +
+          Math.sin(Math.PI * Math.min(k / 0.62, 1)) * 5 * (air > 0 ? 1 : 0) +
+          (k > 0.62 ? Math.abs(Math.sin((k - 0.62) * 14)) * 0.45 * (1 - k) : 0);
         it.mesh.visible = t > 0;
         it.mesh.children[0]!.rotation.z = -e * 14;
         continue;
       }
       if (!it.miqaat) it.mesh.visible = true;
       const goal = it.id === hovered ? 0.45 : 0;
-      if (Math.abs(goal - it.lift) > 0.002) { it.lift += (goal - it.lift) * Math.min(1, dt * 14); busy = true; }
-      if (it.hop > 0) { it.hop = Math.max(0, it.hop - dt * 1.7); busy = true; }
+      if (Math.abs(goal - it.lift) > 0.002) {
+        it.lift += (goal - it.lift) * Math.min(1, dt * 14);
+        busy = true;
+      }
+      if (it.hop > 0) {
+        it.hop = Math.max(0, it.hop - dt * 1.7);
+        busy = true;
+      }
       p.set(it.home.x, it.home.y + it.lift + Math.sin(Math.PI * (1 - it.hop)) * (it.hop > 0 ? 2.3 : 0), it.home.z);
       if (it.hop > 0 && !it.miqaat) it.mesh.children[0]!.rotation.x += dt * 9;
     }
@@ -546,18 +690,32 @@ export async function mountCalendar(
     ptr.set(((ev.clientX - b.left) / b.width) * 2 - 1, -((ev.clientY - b.top) / b.height) * 2 + 1);
     ray.setFromCamera(ptr, camera);
     const hit = ray.intersectObjects(hits, false).find((h) => h.object.parent?.visible);
-    return { id: (hit?.object.userData.id as string | undefined) ?? null, x: ev.clientX - b.left, y: ev.clientY - b.top };
+    return {
+      id: (hit?.object.userData.id as string | undefined) ?? null,
+      x: ev.clientX - b.left,
+      y: ev.clientY - b.top,
+    };
   };
   let down: [number, number] | null = null;
   const onMove = (ev: PointerEvent) => {
     if (ev.pointerType === "touch" || ev.buttons) return;
     const h = pick(ev);
-    if (h.id !== hovered) { hovered = h.id; stage.wake(); }
+    if (h.id !== hovered) {
+      hovered = h.id;
+      stage.wake();
+    }
     el.style.cursor = h.id ? "pointer" : "grab";
     opts.onHover(h.id, h.x, h.y);
   };
-  const onLeave = () => { hovered = null; opts.onHover(null, 0, 0); stage.wake(); };
-  const onDown = (ev: PointerEvent) => { down = [ev.clientX, ev.clientY]; opts.onHover(null, 0, 0); };
+  const onLeave = () => {
+    hovered = null;
+    opts.onHover(null, 0, 0);
+    stage.wake();
+  };
+  const onDown = (ev: PointerEvent) => {
+    down = [ev.clientX, ev.clientY];
+    opts.onHover(null, 0, 0);
+  };
   const onUp = (ev: PointerEvent) => {
     if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) < 7) {
       const h = pick(ev);
@@ -577,8 +735,16 @@ export async function mountCalendar(
       stage.wake();
     },
     zoom: stage.zoom,
-    reset() { frame(camera.aspect); stage.wake(); },
-    replay() { if (!reducedMotion()) { throwIn(); stage.wake(); } },
+    reset() {
+      frame(camera.aspect);
+      stage.wake();
+    },
+    replay() {
+      if (!reducedMotion()) {
+        throwIn();
+        stage.wake();
+      }
+    },
     dispose: stage.dispose,
   };
 }
@@ -594,9 +760,9 @@ export async function mountTerrain(
   const LANES = 8;
   const LEN = 15;
   const W = 4;
-  const site = buildSite((LANES * W) / 2 + 8, LEN / 2 + 6);
+  const site = bake(buildSite((LANES * W) / 2 + 8, LEN / 2 + 6));
   site.position.set(2, 0, -1.5);
-  const lanes = buildLanes(LANES, LEN, W);
+  const lanes = bake(buildLanes(LANES, LEN, W));
   lanes.rotation.y = Math.PI / 2;
   scene.add(site, lanes);
   const groove = grooveTexture();
@@ -633,10 +799,16 @@ export async function mountTerrain(
   // Piste de lancer : la quatrième
   const LX = -0.5 * W;
   const start = new THREE.Vector3(LX, 1.1, LEN / 2 - 1.2);
-  const circle = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.6, 40), new THREE.MeshBasicMaterial({ color: COLORS.brique, toneMapped: false }));
+  const circle = new THREE.Mesh(
+    new THREE.RingGeometry(0.5, 0.6, 40),
+    new THREE.MeshBasicMaterial({ color: COLORS.brique, toneMapped: false }),
+  );
   circle.rotation.x = -Math.PI / 2;
   circle.position.set(LX, 0.04, start.z);
-  const aim = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), new THREE.MeshBasicMaterial({ color: COLORS.volet, toneMapped: false }));
+  const aim = new THREE.Mesh(
+    new THREE.RingGeometry(0.42, 0.52, 40),
+    new THREE.MeshBasicMaterial({ color: COLORS.volet, toneMapped: false }),
+  );
   aim.rotation.x = -Math.PI / 2;
   aim.visible = false;
   scene.add(circle, aim);
@@ -662,7 +834,11 @@ export async function mountTerrain(
     const b = add(steel, R, 1);
     b.m.position.copy(start);
     const spread = 0.045 * start.distanceTo(p);
-    const goal = new THREE.Vector3(p.x + (Math.random() - 0.5) * spread * 2, 0, p.z + (Math.random() - 0.5) * spread * 3);
+    const goal = new THREE.Vector3(
+      p.x + (Math.random() - 0.5) * spread * 2,
+      0,
+      p.z + (Math.random() - 0.5) * spread * 3,
+    );
     const dir = goal.clone().sub(start).setY(0);
     const dist = dir.length();
     dir.normalize();
@@ -681,9 +857,18 @@ export async function mountTerrain(
     const minX = LX - W / 2 + 0.15 + b.r;
     const maxX = LX + W / 2 - 0.15 - b.r;
     const minZ = -LEN / 2 + 0.15 + b.r;
-    if (p.x < minX) { p.x = minX; b.v.x = Math.abs(b.v.x) * 0.4; }
-    if (p.x > maxX) { p.x = maxX; b.v.x = -Math.abs(b.v.x) * 0.4; }
-    if (p.z < minZ) { p.z = minZ; b.v.z = Math.abs(b.v.z) * 0.4; }
+    if (p.x < minX) {
+      p.x = minX;
+      b.v.x = Math.abs(b.v.x) * 0.4;
+    }
+    if (p.x > maxX) {
+      p.x = maxX;
+      b.v.x = -Math.abs(b.v.x) * 0.4;
+    }
+    if (p.z < minZ) {
+      p.z = minZ;
+      b.v.z = Math.abs(b.v.z) * 0.4;
+    }
   };
   const axis = new THREE.Vector3();
   stage.ticks.add((dt) => {
@@ -716,31 +901,33 @@ export async function mountTerrain(
           b.m.rotateOnWorldAxis(axis, (sp * h) / b.r);
         }
       }
-      for (let i = 0; i < live.length; i += 1) for (let j = i + 1; j < live.length; j += 1) {
-        const a = live[i]!;
-        const c = live[j]!;
-        const d = c.m.position.clone().sub(a.m.position);
-        const gap = d.length();
-        if (!gap || gap >= a.r + c.r) continue;
-        d.divideScalar(gap);
-        const over = a.r + c.r - gap;
-        const tot = a.mass + c.mass;
-        a.m.position.addScaledVector(d, (-over * c.mass) / tot).setY(a.air ? a.m.position.y : a.r);
-        c.m.position.addScaledVector(d, (over * a.mass) / tot).setY(c.air ? c.m.position.y : c.r);
-        const rel = a.v.clone().sub(c.v).dot(d);
-        if (rel > 0) {
-          const imp = (1.7 * rel) / (1 / a.mass + 1 / c.mass);
-          a.v.addScaledVector(d, -imp / a.mass);
-          c.v.addScaledVector(d, imp / c.mass);
-          if (!a.air) a.v.y = 0;
-          if (!c.air) c.v.y = 0;
+      for (let i = 0; i < live.length; i += 1)
+        for (let j = i + 1; j < live.length; j += 1) {
+          const a = live[i]!;
+          const c = live[j]!;
+          const d = c.m.position.clone().sub(a.m.position);
+          const gap = d.length();
+          if (!gap || gap >= a.r + c.r) continue;
+          d.divideScalar(gap);
+          const over = a.r + c.r - gap;
+          const tot = a.mass + c.mass;
+          a.m.position.addScaledVector(d, (-over * c.mass) / tot).setY(a.air ? a.m.position.y : a.r);
+          c.m.position.addScaledVector(d, (over * a.mass) / tot).setY(c.air ? c.m.position.y : c.r);
+          const rel = a.v.clone().sub(c.v).dot(d);
+          if (rel > 0) {
+            const imp = (1.7 * rel) / (1 / a.mass + 1 / c.mass);
+            a.v.addScaledVector(d, -imp / a.mass);
+            c.v.addScaledVector(d, imp / c.mass);
+            if (!a.air) a.v.y = 0;
+            if (!c.air) c.v.y = 0;
+          }
         }
-      }
     }
     if (pending && !busy) {
       pending = false;
       const last = live[live.length - 1]!;
-      const flat = (b: Body) => Math.max(0, Math.hypot(b.m.position.x - jack.m.position.x, b.m.position.z - jack.m.position.z) - b.r - RJ);
+      const flat = (b: Body) =>
+        Math.max(0, Math.hypot(b.m.position.x - jack.m.position.x, b.m.position.z - jack.m.position.z) - b.r - RJ);
       best = Math.min(...live.filter((b) => b !== jack).map(flat));
       opts.onThrow({ left, last: flat(last), best });
     }
@@ -768,7 +955,9 @@ export async function mountTerrain(
     el.style.cursor = p && left ? "crosshair" : "grab";
     wake();
   };
-  const onDown = (ev: PointerEvent) => { down = [ev.clientX, ev.clientY]; };
+  const onDown = (ev: PointerEvent) => {
+    down = [ev.clientX, ev.clientY];
+  };
   const onUp = (ev: PointerEvent) => {
     if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) < 7) {
       const p = ground(ev);
@@ -790,7 +979,11 @@ export async function mountTerrain(
     controls.minDistance = dist * 0.35;
     controls.maxDistance = dist * 1.7;
     const e = portrait ? 0.6 : 0.46;
-    camera.position.set(controls.target.x - (portrait ? 0 : dist * 0.28), Math.sin(e) * dist, controls.target.z + Math.cos(e) * dist);
+    camera.position.set(
+      controls.target.x - (portrait ? 0 : dist * 0.28),
+      Math.sin(e) * dist,
+      controls.target.z + Math.cos(e) * dist,
+    );
     controls.update();
   };
   stage.start(frame);
@@ -798,7 +991,10 @@ export async function mountTerrain(
 
   return {
     zoom: stage.zoom,
-    reset() { frame(camera.aspect); wake(); },
+    reset() {
+      frame(camera.aspect);
+      wake();
+    },
     replay: newRound,
     dispose: stage.dispose,
   };

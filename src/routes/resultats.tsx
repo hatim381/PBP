@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { safeListTournaments } from "@/lib/safe-list";
 import { PublicShell } from "@/components/layout/public-shell";
 import { TournamentCard } from "@/components/tournament-card";
 import { SEASON_2026 } from "@/lib/season";
@@ -8,7 +9,7 @@ import { fullName } from "@/lib/utils";
 
 export const Route = createFileRoute("/resultats")({
   loader: async () => {
-    const [list, ranking] = await Promise.all([listTournaments(), annualRanking()]);
+    const [list, ranking] = await Promise.all([safeListTournaments(), annualRanking().catch(() => [])]);
     return { list, ranking };
   },
   component: Resultats,

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarPlus } from "lucide-react";
 import { useState } from "react";
 import { EpreuveList } from "@/components/epreuve-list";
+import { safeListTournaments } from "@/lib/safe-list";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Button } from "@/components/ui/button";
 import { downloadIcs } from "@/lib/download";
@@ -17,11 +18,10 @@ import {
   weekdayShort,
   type EventKind,
 } from "@/lib/season";
-import { listTournaments } from "@/lib/server/api-public";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/calendrier")({
-  loader: async () => ({ list: await listTournaments(), today: todayInParis() }),
+  loader: async () => ({ list: await safeListTournaments(), today: todayInParis() }),
   head: () => ({ meta: [{ title: "Calendrier 2027 | Pétanque Bohra Paris" }] }),
   component: Calendrier,
 });

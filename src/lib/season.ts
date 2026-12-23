@@ -66,7 +66,7 @@ export const SEASON: SeasonEvent[] = [
     time: "19:30",
     kind: "club",
     title: "Assemblée générale",
-    detail: "Comptes 2026 et dîner, pour les membres. Inscription demandée.",
+    detail: "Comptes 2026 et dîner, pour les membres. Inscription par le sondage du groupe WhatsApp.",
     place: "Mawaid Masdjeed",
   },
   entrainement("2027-01-29"),

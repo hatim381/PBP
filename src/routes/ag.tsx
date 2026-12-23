@@ -20,8 +20,8 @@ function InvitationAG() {
           <p className="mt-4 text-2xl font-semibold">Vendredi 15 janvier 2027 à 19h30</p>
           <p className="mt-1 text-xl">Au {AG.place.replace("Mawaid", "mawaid")}</p>
           <p className="mt-5 max-w-prose text-lg">
-            Tous les membres sont conviés au dîner et à la présentation des comptes 2026. Merci de vous inscrire auprès du
-            bureau pour fêter cette nouvelle année ensemble.
+            Tous les membres sont conviés au dîner et à la présentation des comptes 2026. Pour vous
+            inscrire, répondez au sondage dans le groupe WhatsApp de la pétanque.
           </p>
           <p className="mt-4 inline-block rounded-md bg-brique px-4 py-2 text-lg font-semibold text-white">Topi obligatoire</p>
           <h2 className="mt-8 font-display text-3xl">Au menu</h2>

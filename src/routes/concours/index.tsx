@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/empty-state";
+import { safeListTournaments } from "@/lib/safe-list";
 import { PublicShell } from "@/components/layout/public-shell";
 import { TournamentCard } from "@/components/tournament-card";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { eventDate, nextEvent, todayInParis } from "@/lib/season";
 import { listTournaments, type ListedTournament } from "@/lib/server/api-public";
 
 export const Route = createFileRoute("/concours/")({
-  loader: async () => ({ list: await listTournaments(), next: nextEvent(todayInParis(), "concours") }),
+  loader: async () => ({ list: await safeListTournaments(), next: nextEvent(todayInParis(), "concours") }),
   head: () => ({ meta: [{ title: "Concours | Pétanque Bohra Paris" }] }),
   component: ConcoursList,
 });

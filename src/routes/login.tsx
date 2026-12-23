@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { GROK_PROVIDERS, authClient, authEnabled, signIn } from "@/lib/auth/client";
 import { Wordmark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,15 @@ function Login() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
+  useEffect(
+    () =>
+      setIsPreview(
+        /-projects\.vercel\.app$/.test(window.location.hostname) &&
+          /-git-(?!main-)|-[a-z0-9]{9}-/.test(window.location.hostname),
+      ),
+    [],
+  );
 
   async function onEmail(e: FormEvent) {
     e.preventDefault();
@@ -84,16 +93,20 @@ function Login() {
         <Link to="/" className="mb-6 inline-block">
           <Wordmark />
         </Link>
-        <h1 className="font-display text-3xl">
-          {mode === "up" ? "Créer un compte" : "Connexion"}
-        </h1>
+        <h1 className="font-display text-3xl">{mode === "up" ? "Créer un compte" : "Connexion"}</h1>
         <p className="mt-2 text-sm text-ink-soft">
           {mode === "up"
             ? "Un administrateur du club devra ensuite vous donner l'accès organisateur."
             : "Pour les organisateurs : concours, équipes et scores."}
         </p>
 
-        {authEnabled ? (
+        {isPreview ? (
+          <p className="mt-5 rounded-md bg-ambre/12 px-4 py-3 text-ambre">
+            Ceci est une préversion, sans la vraie base de données. Pour vous connecter, utilisez le site en ligne.
+          </p>
+        ) : null}
+
+        {authEnabled && !isPreview ? (
           <div className="mt-6 space-y-3">
             <div className="grid grid-cols-2 rounded-xl border border-line p-1">
               <button
@@ -171,7 +184,10 @@ function Login() {
                 </div>
               )}
               {error && (
-                <p className="rounded-xl border border-brique/30 bg-brique/10 px-3 py-2 text-sm text-brique" role="alert">
+                <p
+                  className="rounded-xl border border-brique/30 bg-brique/10 px-3 py-2 text-sm text-brique"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}
@@ -210,7 +226,7 @@ function Login() {
               </Button>
             ))}
           </div>
-        ) : (
+        ) : isPreview ? null : (
           <p className="mt-6 text-sm text-ink-soft">La connexion n'est pas activée.</p>
         )}
       </div>

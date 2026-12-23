@@ -301,7 +301,10 @@ export const lookupMyTeam = createServerFn({ method: "GET" })
   });
 
 export const annualRanking = createServerFn({ method: "GET" }).handler(async () => {
-  await removeDemoData();
+  return safePublic("annualRanking", loadRanking, []);
+});
+
+async function loadRanking() {
   const sql = await getSql();
   const rows = await sql<{
     id: string;
@@ -355,6 +358,6 @@ export const annualRanking = createServerFn({ method: "GET" }).handler(async () 
     losses: Number(r.losses),
     podiums: Number(r.podiums),
   }));
-});
+}
 
 export type AnnualRankingRow = Awaited<ReturnType<typeof annualRanking>>[number];
