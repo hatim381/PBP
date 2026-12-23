@@ -5,9 +5,10 @@ import { PublicShell } from "@/components/layout/public-shell";
 import { MatchCard } from "@/components/match-card";
 import { SeasonBoard } from "@/components/season-board";
 import { TerrainLinks } from "@/components/terrain-panel";
+import { Tilt } from "@/components/tilt";
 import { TournamentCard } from "@/components/tournament-card";
 import { Button } from "@/components/ui/button";
-import { SEASON, TERRAIN, isPast, monthShort, todayInParis, weekdayShort } from "@/lib/season";
+import { AG, SEASON, TERRAIN, isPast, monthShort, todayInParis, weekdayShort } from "@/lib/season";
 import { getTournamentPublic, listTournaments, type ListedTournament } from "@/lib/server/api-public";
 
 export const Route = createFileRoute("/")({
@@ -49,6 +50,33 @@ function Home() {
         </div>
       </section>
       <SeasonBoard today={today} tournaments={rows} />
+
+      {today <= AG.date ? (
+        <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-14 md:grid-cols-[17rem_1fr] md:gap-14">
+          <Tilt className="mx-auto w-full max-w-68" max={14}>
+            <Link to="/ag" className="block">
+              <img
+                src="/invitation-ag-2027.jpg"
+                alt="Invitation à l'assemblée générale 2027"
+                width={1206}
+                height={1608}
+                loading="lazy"
+                className="h-auto w-full rounded-lg shadow-panel"
+              />
+            </Link>
+          </Tilt>
+          <div>
+            <h2 className="font-display text-5xl sm:text-6xl">Assemblée générale le 15 janvier</h2>
+            <p className="mt-3 max-w-prose text-lg">
+              Vendredi à 19h30, au mawaid Masdjeed. Tous les membres sont conviés au dîner. Merci de vous inscrire auprès
+              du bureau. Topi obligatoire.
+            </p>
+            <Button asChild className="mt-5">
+              <Link to="/ag">Voir l'invitation</Link>
+            </Button>
+          </div>
+        </section>
+      ) : null}
 
       {open.length ? (
         <section className="mx-auto max-w-6xl px-4 pt-14">
@@ -93,7 +121,10 @@ function Home() {
             association à part.
           </p>
         </div>
-        <div className="md:justify-self-end">
+        <div className="grid gap-3 md:justify-items-end">
+          <Button asChild variant="outline">
+            <Link to="/terrain">Visiter la maquette en 3D</Link>
+          </Button>
           <TerrainLinks />
         </div>
       </section>

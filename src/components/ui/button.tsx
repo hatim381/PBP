@@ -4,15 +4,15 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-semibold transition-[color,background-color,transform,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-semibold disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-volet text-white hover:bg-volet-deep",
+        default: "relief bg-volet text-white",
         invert: "bg-ink text-white hover:bg-volet-deep",
-        paper: "bg-white text-volet-deep hover:bg-gravel",
+        paper: "relief relief-clair bg-white text-volet-deep",
         outline:
-          "border border-ink/45 bg-chalk text-ink hover:border-volet hover:text-volet",
+          "relief relief-clair border border-ink/30 bg-chalk text-ink hover:text-volet",
         ghost: "text-ink hover:bg-ink/7 hover:text-ink",
         danger: "bg-brique text-white hover:opacity-90",
         success: "bg-mousse text-white hover:opacity-90",

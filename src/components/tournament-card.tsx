@@ -9,7 +9,7 @@ export function TournamentCard({ t }: { t: ListedTournament }) {
     <Link
       to="/concours/$id"
       params={{ id: t.id }}
-      className="grid grid-cols-[4rem_1fr] items-center gap-x-5 rounded-lg border border-line bg-chalk p-4 hover:border-volet sm:grid-cols-[5rem_1fr_auto]"
+      className="grid grid-cols-[4rem_1fr] items-center gap-x-5 plaque rounded-lg bg-chalk p-4 sm:grid-cols-[5rem_1fr_auto]"
     >
       <p className="text-center font-display text-2xl">
         {t.date ? (

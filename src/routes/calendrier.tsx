@@ -4,14 +4,15 @@ import { useState } from "react";
 import { EpreuveList } from "@/components/epreuve-list";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Button } from "@/components/ui/button";
+import { downloadIcs } from "@/lib/download";
 import {
+  AG,
+  ALL_EVENTS,
   KIND_LABELS,
-  SEASON,
   TERRAIN,
   byMonth,
   isPast,
   monthLabel,
-  toIcs,
   todayInParis,
   weekdayShort,
   type EventKind,
@@ -30,28 +31,20 @@ const FILTERS: { id: "tout" | EventKind; label: string }[] = [
   { id: "concours", label: "Concours" },
   { id: "ligue", label: "Ligue PBP" },
   { id: "entrainement", label: "Entraînements" },
+  { id: "miqaat", label: "Miqaats" },
 ];
 
 function Calendrier() {
   const { list, today } = Route.useLoaderData();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("tout");
-  const shown = SEASON.filter((e) => filter === "tout" || e.kind === filter);
-
-  function download() {
-    const url = URL.createObjectURL(new Blob([toIcs(shown)], { type: "text/calendar;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "calendrier-pbp-2027.ics";
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  const shown = ALL_EVENTS.filter((e) => filter === "tout" || e.kind === filter);
 
   return (
     <PublicShell>
       <div className="mx-auto max-w-6xl px-4 py-10">
         <h1 className="font-display text-6xl sm:text-7xl">Calendrier 2027</h1>
         <p className="mt-3 max-w-prose text-lg">
-          De janvier à début juillet. Sauf mention contraire, on joue au {TERRAIN.address}.
+          De janvier à début juillet. On joue au {TERRAIN.address}. Les miqaats sont signalés en vert, ils n'ont pas lieu au terrain.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer les dates">
@@ -70,7 +63,7 @@ function Calendrier() {
               </button>
             ))}
           </div>
-          <Button variant="outline" onClick={download}>
+          <Button variant="outline" onClick={() => downloadIcs(shown, "calendrier-pbp-2027.ics")}>
             <CalendarPlus aria-hidden /> Ajouter à mon agenda
           </Button>
         </div>
@@ -99,7 +92,14 @@ function Calendrier() {
                         </span>
                       </p>
                       <div>
-                        <h3 className={cn("text-xl", e.kind === "entrainement" ? "font-medium" : "font-semibold")}>
+                        <h3
+                          className={cn(
+                            "text-xl",
+                            e.kind === "entrainement" || e.kind === "miqaat" ? "font-medium" : "font-semibold",
+                            e.kind === "miqaat" && "text-miqaat",
+                          )}
+                        >
+                          {e.kind === "miqaat" ? <span className="pierre mr-2 inline-block size-3" aria-hidden /> : null}
                           {e.title.replace(", vendredi", "")}
                           {e.time ? <span className="font-normal"> à {e.time.replace(":", "h")}</span> : null}
                         </h3>
@@ -110,6 +110,11 @@ function Calendrier() {
                               .filter(Boolean)
                               .join(" ")}
                           </p>
+                        ) : null}
+                        {e.id === AG.id && !past ? (
+                          <Link to="/ag" className="mt-1 inline-block font-semibold text-volet underline underline-offset-4">
+                            Voir l'invitation
+                          </Link>
                         ) : null}
                         {linked.map((t) => (
                           <Link

@@ -8,7 +8,7 @@ export const TERRAIN = {
   address: "16 rue Louis Armand, 77330 Ozoir-la-Ferrière",
 } as const;
 
-export type EventKind = "concours" | "ligue" | "entrainement" | "club" | "ozoir";
+export type EventKind = "concours" | "ligue" | "entrainement" | "club" | "ozoir" | "miqaat";
 
 export type Epreuve = { public: "Hommes" | "Femmes" | "Mixte"; format: TeamFormat };
 
@@ -32,6 +32,7 @@ export const KIND_LABELS: Record<EventKind, string> = {
   entrainement: "Entraînement",
   club: "Vie du club",
   ozoir: "Concours du club d'Ozoir",
+  miqaat: "Miqaat",
 };
 
 export const FORMAT_PLURAL: Record<TeamFormat, string> = {
@@ -66,7 +67,7 @@ export const SEASON: SeasonEvent[] = [
     kind: "club",
     title: "Assemblée générale",
     detail: "Comptes 2026 et dîner, pour les membres. Inscription demandée.",
-    place: "Lieu communiqué aux membres",
+    place: "Mawaid Masdjeed",
   },
   entrainement("2027-01-29"),
   entrainement("2027-02-13"),
@@ -175,6 +176,89 @@ export const SEASON: SeasonEvent[] = [
   },
 ];
 
+const miqaat = (date: string, title: string, detail?: string, time?: string): SeasonEvent => ({
+  id: `miqaat-${date}`,
+  date,
+  kind: "miqaat",
+  title,
+  detail,
+  time,
+});
+
+/** Miqaats de janvier à juin 2027, repris du calendrier détaillé. Ils n'ont pas lieu au terrain. */
+export const MIQAATS: SeasonEvent[] = [
+  miqaat("2027-01-02", "Urs Mubarak Syedna Abdulqadir Najmuddin", "Urs Majlis.", "19:00"),
+  miqaat("2027-01-03", "Lailat ul Me'raj", "Vasheq Raat."),
+  miqaat("2027-01-04", "Yawm ul Mab'as", "Waaz Majlis. Rozu.", "15:30"),
+  miqaat("2027-01-21", "Vasheq Raat"),
+  miqaat("2027-01-22", "Shab e Baraat", "Darees.", "19:45"),
+  miqaat("2027-01-28", "Urs Mubarak Maulatona Hurratul Maleka", "Urs Majlis.", "19:45"),
+  miqaat("2027-02-06", "1er jour de Ramzane"),
+  miqaat("2027-02-21", "Vasheq Raat", "Bihori Niyaz baad."),
+  miqaat("2027-02-23", "Vasheq Raat", "Bihori Niyaz baad."),
+  miqaat("2027-02-24", "Shahadat Maulana Ali", "Waaz Majlis."),
+  miqaat("2027-02-25", "Vasheq Raat", "Bihori Niyaz baad."),
+  miqaat("2027-02-27", "Lailat ul Qadr"),
+  miqaat("2027-02-28", "84e Milad Dai Zaman"),
+  miqaat("2027-03-04", "Anbiya na namo ni tasbih"),
+  miqaat("2027-03-05", "Akhir Jumoa", "Anbiya na namo ni tasbih."),
+  miqaat("2027-03-06", "Vasheq Raat", "30mi Raat Bihori. Anbiya na namo ni tasbih."),
+  miqaat("2027-03-07", "Eid ni Raat", "Vasheq Raat."),
+  miqaat("2027-03-08", "Eid ul Fitr", "Salat ul Fajr."),
+  miqaat("2027-03-22", "Darees", undefined, "19:08"),
+  miqaat("2027-04-02", "Urs Mubarak Syedi Abdulqadir Hakimuddin", "Urs Majlis.", "20:24"),
+  miqaat("2027-04-17", "Urs Mubarak Syedna Abdeali Saifuddin et Syedna Abdul Tayeb Zakiuddin", "Urs Majlis.", "18:30"),
+  miqaat("2027-04-21", "Darees", undefined, "20:00"),
+  miqaat("2027-04-24", "Urs Mubarak Syedna Idris Imaduddin", "Urs Majlis.", "18:30"),
+  miqaat("2027-05-01", "Milad Syedna Taher Saifuddin", "Milad Majlis.", "19:45"),
+  miqaat("2027-05-14", "Yawme Arafa", "Salaat Zohr/Asr à 13h47. Vasheq Raat."),
+  miqaat("2027-05-15", "Eid ul Adha", "Salaat al Fajr.", "05:45"),
+  miqaat("2027-05-23", "Eid Ghadir-e-Khum", "Salaat uz Zawaal à 13h47, Waaz-Misaq Majlis à 19h30."),
+  miqaat("2027-06-04", "Moharram-ul-Haram 1449H", "Pehli Raat."),
+  miqaat("2027-06-05", "Saal Mubarak 1449H"),
+  miqaat("2027-06-06", "Waaz 1"),
+  miqaat("2027-06-07", "Waaz 2"),
+  miqaat("2027-06-08", "Waaz 3"),
+  miqaat("2027-06-09", "Waaz 4"),
+  miqaat("2027-06-10", "Waaz 5"),
+  miqaat("2027-06-11", "Waaz 6"),
+  miqaat("2027-06-12", "Waaz 7"),
+  miqaat("2027-06-13", "Tasu", "Lailat e Ashura."),
+  miqaat("2027-06-14", "Yawme Ashura"),
+  miqaat("2027-06-16", "Suyum Imam Hussain AS", "Majlis."),
+  miqaat("2027-06-20", "Urs Mubarak Syedna Hatim Bin Ibrahim RA", "Urs Majlis.", "19:45"),
+];
+
+export const ALL_EVENTS: SeasonEvent[] = [...SEASON, ...MIQAATS].sort((a, b) => a.date.localeCompare(b.date));
+
+/** Coordonnées pour les virements, telles que sur le RIB de l'association. */
+export const RIB = { holder: "Pétanque Bohra Paris", iban: "FR76 1027 8061 3500 0217 3150 166", bic: "CMCIFR2A" } as const;
+
+/** Assemblée générale : le contenu de l'invitation. */
+export const AG = {
+  id: "ag-2027",
+  date: "2027-01-15",
+  place: "Mawaid Masdjeed",
+  menu: [
+    { t: "Entrée", d: "Samossas" },
+    { t: "Plat", d: "Ravitoto accompagné de riz" },
+    { t: "Dessert", d: "Tiramisu" },
+    { t: "Boissons", d: null },
+  ],
+} as const;
+
+/** Ce que l'on sait de la saison 2026 (calendrier d'avril à juin, inscriptions). Aucun score n'a été conservé. */
+export const SEASON_2026: { date: string; title: string; detail: string; teams?: number }[] = [
+  { date: "18 octobre", title: "Open en doublettes", detail: "17 équipes hommes, 14 mixtes et 3 femmes.", teams: 34 },
+  { date: "juillet", title: "Concours en triplettes mixtes", detail: "8 poules, puis concours général et concours honneur.", teams: 27 },
+  { date: "28 juin", title: "Concours n°\u00a06", detail: "Communautaire, triplettes mixtes (2 + 1)." },
+  { date: "7 juin", title: "Concours n°\u00a05, Interclub Ozoir", detail: "Doublettes hommes et doublettes femmes." },
+  { date: "24 mai", title: "Concours TPM", detail: "Communautaire, doublettes mixtes." },
+  { date: "8 au 10 mai", title: "IDP 5", detail: "Soirée d'ouverture le 7 mai." },
+  { date: "3 mai", title: "Ozoir Promotion AB", detail: "Doublettes, organisé par le club d'Ozoir." },
+  { date: "17 et 19 avril", title: "Concours n°\u00a04", detail: "Intercommunautaire, triplettes hommes et doublettes femmes." },
+];
+
 /** Date du jour à Paris, au format AAAA-MM-JJ. */
 export function todayInParis(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(now);
@@ -211,7 +295,7 @@ export function byMonth(events: SeasonEvent[]): { ym: string; events: SeasonEven
   return [...map].map(([ym, list]) => ({ ym, events: list }));
 }
 
-export const eventPlace = (e: SeasonEvent) => e.place ?? TERRAIN.name;
+export const eventPlace = (e: SeasonEvent) => e.place ?? (e.kind === "miqaat" ? null : TERRAIN.name);
 
 const icsText = (s: string) => s.replace(/([\\;,])/g, "\\$1");
 const compact = (iso: string) => iso.replaceAll("-", "");
@@ -229,9 +313,9 @@ export function toIcs(events: SeasonEvent[]): string {
       "DTSTAMP:20261223T000000Z",
       `DTSTART;VALUE=DATE:${compact(e.date)}`,
       `DTEND;VALUE=DATE:${compact(last.toISOString().slice(0, 10))}`,
-      `SUMMARY:${icsText(`PBP : ${e.title}${e.time ? ` (${e.time.replace(":", "h")})` : ""}`)}`,
+      `SUMMARY:${icsText(`${e.kind === "miqaat" ? "" : "PBP : "}${e.title}${e.time ? ` (${e.time.replace(":", "h")})` : ""}`)}`,
       `DESCRIPTION:${icsText([epreuves, e.detail].filter(Boolean).join(" - "))}`,
-      `LOCATION:${icsText(e.place ?? `${TERRAIN.name}, ${TERRAIN.address}`)}`,
+      `LOCATION:${icsText(e.place ?? (e.kind === "miqaat" ? "" : `${TERRAIN.name}, ${TERRAIN.address}`))}`,
       "END:VEVENT",
     );
   }

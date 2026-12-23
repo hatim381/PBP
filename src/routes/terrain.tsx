@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicShell } from "@/components/layout/public-shell";
+import { Terrain3D } from "@/components/terrain-3d";
 import { TerrainLinks } from "@/components/terrain-panel";
 import { Button } from "@/components/ui/button";
 import { TERRAIN, eventDate, nextEvent, todayInParis, type SeasonEvent } from "@/lib/season";
@@ -31,8 +32,13 @@ function Terrain() {
         </div>
         <div className="madrier" />
       </div>
+      <Terrain3D />
       <div className="bg-chalk">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2">
+        <p className="mx-auto max-w-6xl px-4 pt-5 text-ink-soft">
+          Maquette d'ambiance, faite d'après des photos du lieu. Ce n'est pas un plan à l'échelle. Faites glisser pour
+          tourner autour.
+        </p>
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-2">
           <div>
             <h2 className="font-display text-4xl">Le terrain n'est pas à nous</h2>
             <p className="mt-3 max-w-prose text-lg">

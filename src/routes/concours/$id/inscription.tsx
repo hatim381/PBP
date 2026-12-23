@@ -86,6 +86,9 @@ function Inscription() {
             </Link>
           </Button>
           <Button asChild variant="outline">
+            <Link to="/paiement">Payer par virement</Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link to="/concours/$id" params={{ id }}>
               Fiche du concours
             </Link>

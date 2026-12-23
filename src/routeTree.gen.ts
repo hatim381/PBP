@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgRouteImport } from './routes/ag'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as AssociationRouteImport } from './routes/association'
 import { Route as CalendrierRouteImport } from './routes/calendrier'
@@ -17,6 +18,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as InscriptionsRouteImport } from './routes/inscriptions'
 import { Route as JoueursRouteImport } from './routes/joueurs'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PaiementRouteImport } from './routes/paiement'
 import { Route as ResultatsRouteImport } from './routes/resultats'
 import { Route as TerrainRouteImport } from './routes/terrain'
 import { Route as AppIndexRouteImport } from './routes/app/index'
@@ -41,6 +43,11 @@ import { Route as ConcoursIdTableauRouteImport } from './routes/concours/$id/tab
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgRoute = AgRouteImport.update({
+  id: '/ag',
+  path: '/ag',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRouteRoute = AppRouteRouteImport.update({
@@ -76,6 +83,11 @@ const JoueursRoute = JoueursRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaiementRoute = PaiementRouteImport.update({
+  id: '/paiement',
+  path: '/paiement',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResultatsRoute = ResultatsRouteImport.update({
@@ -182,12 +194,14 @@ const ConcoursIdTableauRoute = ConcoursIdTableauRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/ag': typeof AgRoute
   '/association': typeof AssociationRoute
   '/calendrier': typeof CalendrierRoute
   '/contact': typeof ContactRoute
   '/inscriptions': typeof InscriptionsRoute
   '/joueurs': typeof JoueursRoute
   '/login': typeof LoginRoute
+  '/paiement': typeof PaiementRoute
   '/resultats': typeof ResultatsRoute
   '/terrain': typeof TerrainRoute
   '/concours/$id': typeof ConcoursIdRouteRouteWithChildren
@@ -211,12 +225,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ag': typeof AgRoute
   '/association': typeof AssociationRoute
   '/calendrier': typeof CalendrierRoute
   '/contact': typeof ContactRoute
   '/inscriptions': typeof InscriptionsRoute
   '/joueurs': typeof JoueursRoute
   '/login': typeof LoginRoute
+  '/paiement': typeof PaiementRoute
   '/resultats': typeof ResultatsRoute
   '/terrain': typeof TerrainRoute
   '/app/joueurs': typeof AppJoueursRoute
@@ -241,12 +257,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
+  '/ag': typeof AgRoute
   '/association': typeof AssociationRoute
   '/calendrier': typeof CalendrierRoute
   '/contact': typeof ContactRoute
   '/inscriptions': typeof InscriptionsRoute
   '/joueurs': typeof JoueursRoute
   '/login': typeof LoginRoute
+  '/paiement': typeof PaiementRoute
   '/resultats': typeof ResultatsRoute
   '/terrain': typeof TerrainRoute
   '/concours/$id': typeof ConcoursIdRouteRouteWithChildren
@@ -273,12 +291,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/ag'
     | '/association'
     | '/calendrier'
     | '/contact'
     | '/inscriptions'
     | '/joueurs'
     | '/login'
+    | '/paiement'
     | '/resultats'
     | '/terrain'
     | '/concours/$id'
@@ -302,12 +322,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ag'
     | '/association'
     | '/calendrier'
     | '/contact'
     | '/inscriptions'
     | '/joueurs'
     | '/login'
+    | '/paiement'
     | '/resultats'
     | '/terrain'
     | '/app/joueurs'
@@ -331,12 +353,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/ag'
     | '/association'
     | '/calendrier'
     | '/contact'
     | '/inscriptions'
     | '/joueurs'
     | '/login'
+    | '/paiement'
     | '/resultats'
     | '/terrain'
     | '/concours/$id'
@@ -362,12 +386,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  AgRoute: typeof AgRoute
   AssociationRoute: typeof AssociationRoute
   CalendrierRoute: typeof CalendrierRoute
   ContactRoute: typeof ContactRoute
   InscriptionsRoute: typeof InscriptionsRoute
   JoueursRoute: typeof JoueursRoute
   LoginRoute: typeof LoginRoute
+  PaiementRoute: typeof PaiementRoute
   ResultatsRoute: typeof ResultatsRoute
   TerrainRoute: typeof TerrainRoute
   ConcoursIdRouteRoute: typeof ConcoursIdRouteRouteWithChildren
@@ -382,6 +408,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ag': {
+      id: '/ag'
+      path: '/ag'
+      fullPath: '/ag'
+      preLoaderRoute: typeof AgRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -431,6 +464,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paiement': {
+      id: '/paiement'
+      path: '/paiement'
+      fullPath: '/paiement'
+      preLoaderRoute: typeof PaiementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resultats': {
@@ -629,12 +669,14 @@ const ConcoursIdRouteRouteWithChildren = ConcoursIdRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
+  AgRoute: AgRoute,
   AssociationRoute: AssociationRoute,
   CalendrierRoute: CalendrierRoute,
   ContactRoute: ContactRoute,
   InscriptionsRoute: InscriptionsRoute,
   JoueursRoute: JoueursRoute,
   LoginRoute: LoginRoute,
+  PaiementRoute: PaiementRoute,
   ResultatsRoute: ResultatsRoute,
   TerrainRoute: TerrainRoute,
   ConcoursIdRouteRoute: ConcoursIdRouteRouteWithChildren,

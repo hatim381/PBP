@@ -24,6 +24,7 @@
   --color-bois-deep: #533625;
   --color-brique: #b3262f;
   --color-mousse: #28633f;
+  --color-miqaat: #1b5e41;
   --color-ambre: #7c4f00;
 
   --color-background: var(--color-gravel);
@@ -112,16 +113,56 @@
   background: var(--color-chalk);
   box-shadow: 0 0 0 1.5px var(--color-ink-soft);
 }
+/* Pierre octogonale : un miqaat. */
+.pierre {
+  background: linear-gradient(145deg, #2d8a62, var(--color-miqaat) 55%, #123f2b);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
 .cochonnet {
   border-radius: 9999px;
   background: radial-gradient(circle at 34% 28%, #f0757c, #d22f3a 55%, #8d1a22);
   box-shadow: 2px 3px 3px rgb(26 34 51 / 40%);
 }
 
+/* Boutons en relief : ils s'enfoncent quand on appuie. */
+.relief {
+  --cote: var(--color-volet-deep);
+  box-shadow: 0 4px 0 var(--cote), 0 7px 10px rgb(26 34 51 / 22%);
+  transform: translateY(-2px);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+.relief:hover { transform: translateY(-3px); box-shadow: 0 5px 0 var(--cote), 0 9px 14px rgb(26 34 51 / 24%); }
+.relief:active { transform: translateY(2px); box-shadow: 0 0 0 var(--cote), 0 1px 2px rgb(26 34 51 / 30%); }
+.relief-clair { --cote: #aaa598; }
+
+/* Plaque posée sur le gravier : une tranche, puis une ombre. */
+.plaque {
+  box-shadow: 0 1px 0 #fff inset, 0 5px 0 #b7b2a6, 0 12px 18px rgb(26 34 51 / 20%);
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+a.plaque:hover { transform: translateY(-4px); box-shadow: 0 1px 0 #fff inset, 0 9px 0 #b7b2a6, 0 20px 26px rgb(26 34 51 / 24%); }
+
+/* Carte qui s'incline sous le pointeur (composant Tilt). */
+.tilt { perspective: 1100px; }
+.tilt > * {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tilt > * { transform: none !important; }
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.rib {
+  background:
+    radial-gradient(circle at 88% 112%, rgb(255 255 255 / 14%) 0 5.5rem, transparent 5.6rem),
+    radial-gradient(circle at 64% 122%, rgb(210 47 58 / 85%) 0 3.2rem, transparent 3.3rem),
+    linear-gradient(135deg, #2a62c4, var(--color-volet) 45%, var(--color-volet-deep));
+  box-shadow: 0 6px 0 #0a2150, 0 26px 40px rgb(26 34 51 / 32%);
 }

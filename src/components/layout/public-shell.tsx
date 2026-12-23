@@ -81,7 +81,12 @@ export function PublicShell({ children, tournamentId }: { children: ReactNode; t
                 <div className="px-5 pt-14">
                   <Wordmark />
                   <nav className="mt-8 flex flex-col" aria-label="Menu mobile">
-                    {[...NAV, { to: "/inscriptions", label: "Inscrire une équipe" } as const].map((item) => (
+                    {[
+                      ...NAV,
+                      { to: "/inscriptions", label: "Inscrire une équipe" } as const,
+                      { to: "/ag", label: "Assemblée générale" } as const,
+                      { to: "/paiement", label: "Payer par virement" } as const,
+                    ].map((item) => (
                       <Link
                         key={item.to}
                         to={item.to}
@@ -113,7 +118,7 @@ export function PublicShell({ children, tournamentId }: { children: ReactNode; t
             </p>
           </div>
           <nav className="grid grid-cols-2 gap-x-10 gap-y-2 self-start" aria-label="Pied de page">
-            {[...NAV, { to: "/inscriptions", label: "Inscriptions" } as const, { to: "/app", label: "Organisateurs" } as const].map(
+            {[...NAV, { to: "/inscriptions", label: "Inscriptions" } as const, { to: "/paiement", label: "Payer par virement" } as const, { to: "/ag", label: "Assemblée générale" } as const, { to: "/app", label: "Organisateurs" } as const].map(
               (item) => (
                 <Link key={item.to} to={item.to} className="underline-offset-4 hover:underline">
                   {item.label}

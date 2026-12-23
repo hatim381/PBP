@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicShell } from "@/components/layout/public-shell";
 import { TournamentCard } from "@/components/tournament-card";
+import { SEASON_2026 } from "@/lib/season";
 import { annualRanking, listTournaments, type AnnualRankingRow, type ListedTournament } from "@/lib/server/api-public";
 import { fullName } from "@/lib/utils";
 
@@ -70,24 +71,44 @@ function Resultats() {
         </section>
         )}
 
+        {archived.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-2xl">Anciens concours</h2>
           <div className="mt-4 grid gap-3">
             {archived.map((t) => (
               <TournamentCard key={t.id} t={t} />
             ))}
-            <div className="grid grid-cols-[4rem_1fr] items-center gap-x-5 rounded-lg border border-line bg-chalk p-4 sm:grid-cols-[5rem_1fr]">
-              <p className="text-center font-display text-2xl">
-                <span className="block text-5xl">18</span>oct 2026
-              </p>
-              <div>
-                <h3 className="font-display text-3xl">Open en doublettes</h3>
-                <p className="mt-1 text-ink-soft">
-                  34 équipes inscrites : 17 hommes, 14 mixtes et 3 femmes. Le classement n'a pas été saisi sur le site.
-                </p>
-              </div>
-            </div>
           </div>
+        </section>
+        )}
+
+        <section className="mt-12">
+          <h2 className="font-display text-4xl">Saison 2026</h2>
+          <p className="mt-2 max-w-prose text-lg">
+            Les concours de 2026 que nous avons retrouvés. Les scores ne sont pas sur le site : si vous les avez, envoyez-les
+            au bureau.
+          </p>
+          <ol className="mt-5 grid gap-5 md:grid-cols-2">
+            {SEASON_2026.map((c) => (
+              <li key={c.date + c.title} className="plaque grid grid-cols-[1fr_auto] items-center gap-4 rounded-lg bg-chalk px-5 py-4">
+                <div>
+                  <p className="text-ink-soft first-letter:uppercase">{c.date} 2026</p>
+                  <h3 className="mt-0.5 font-display text-3xl">{c.title}</h3>
+                  <p className="mt-1">{c.detail}</p>
+                </div>
+                {c.teams ? (
+                  <p className="boule boule-acier grid size-20 place-content-center text-center text-sm leading-none">
+                    <span className="block font-display text-4xl">{c.teams}</span>
+                    équipes
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 max-w-prose text-lg">
+            <span className="font-semibold">Ligue PBP 2026 :</span> six soirées, les 10 et 24 avril, 1er et 29 mai, 5 et 12
+            juin.
+          </p>
         </section>
       </div>
     </PublicShell>
