@@ -13,16 +13,16 @@ export function TeamLine({
   align?: "start" | "end";
 }) {
   if (!team) {
-    return <span className={cn("italic", invert ? "text-navy-500" : "text-muted-light")}>À déterminer</span>;
+    return <span className={cn("italic", invert ? "text-ink-soft" : "text-ink-soft")}>À déterminer</span>;
   }
   return (
     <span className={cn("flex min-w-0 flex-col", align === "end" && "items-end text-right")}>
-      <span className={cn("truncate font-medium", size === "sm" ? "text-sm" : "text-base")}>
-        {team.number ? <span className="mr-1.5 font-mono text-xs text-sand-500">#{team.number}</span> : null}
+      <span className={cn("max-w-full truncate font-medium", size === "sm" ? "text-sm" : "text-base")}>
+        {team.number ? <span className="mr-1.5 font-mono text-xs text-volet">#{team.number}</span> : null}
         {team.name}
       </span>
-      <span className={cn("truncate text-xs", invert ? "text-navy-600" : "text-muted-light")}>
-        {team.players.map((p) => fullName(p.firstName, p.lastName)).join(" · ")}
+      <span className={cn("max-w-full truncate text-xs", invert ? "text-ink-soft" : "text-ink-soft")}>
+        {team.players.map((p) => fullName(p.firstName, p.lastName)).join(", ")}
       </span>
     </span>
   );

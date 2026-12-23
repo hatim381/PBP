@@ -6,7 +6,7 @@ import { playersPerTeam, type TeamFormat } from "@/lib/engine/types";
 import { asPgTextArray } from "@/lib/utils";
 import { mapPlayer, mapTournament, type PlayerRow, type TournamentRow } from "./mappers";
 import { countValidatedTeams, findOrCreatePlayer, loadSnapshot, loadTournament, nextTeamNumber } from "./queries";
-import { ensureSeed } from "./seed";
+import { DEMO_TOURNAMENTS, removeDemoData } from "./demo-cleanup";
 import type { Player } from "./types";
 
 const EMPTY_DASH = {
@@ -19,7 +19,7 @@ const EMPTY_DASH = {
 
 async function safePublic<T>(label: string, fn: () => Promise<T>, fallback: T): Promise<T> {
   try {
-    await ensureSeed();
+    await removeDemoData();
     return await fn();
   } catch (err) {
     console.error(`[pbp] ${label} failed`, err);
@@ -32,6 +32,7 @@ export const listTournaments = createServerFn({ method: "GET" }).handler(async (
     const sql = await getSql();
     const rows = await sql<TournamentRow>`
       select * from tournaments
+      where id <> all(${DEMO_TOURNAMENTS}::text[])
       order by
         case status
           when 'in_progress' then 0
@@ -98,8 +99,6 @@ export const listPlayersPublic = createServerFn({ method: "GET" })
                 first_name ilike ${"%" + q + "%"}
                 or last_name ilike ${"%" + q + "%"}
                 or club ilike ${"%" + q + "%"}
-                or coalesce(phone,'') ilike ${"%" + q + "%"}
-                or coalesce(license_number,'') ilike ${"%" + q + "%"}
               )
             order by last_name, first_name
             limit 80
@@ -214,7 +213,7 @@ export const registerTeamPublic = createServerFn({ method: "POST" })
     players: { firstName: string; lastName: string; phone?: string }[];
   }) => data)
   .handler(async ({ data }) => {
-    await ensureSeed();
+    await removeDemoData();
     const t = await loadTournament(data.tournamentId);
     if (!t) throw new Error("Concours introuvable.");
     if (t.status !== "registrations_open") {
@@ -272,7 +271,7 @@ export const registerTeamPublic = createServerFn({ method: "POST" })
 export const lookupMyTeam = createServerFn({ method: "GET" })
   .validator((data: { tournamentId: string; query: string }) => data)
   .handler(async ({ data }) => {
-    await ensureSeed();
+    await removeDemoData();
     const q = data.query.trim();
     if (!q) return null;
     const snap = await loadSnapshot(data.tournamentId);
@@ -302,7 +301,7 @@ export const lookupMyTeam = createServerFn({ method: "GET" })
   });
 
 export const annualRanking = createServerFn({ method: "GET" }).handler(async () => {
-  await ensureSeed();
+  await removeDemoData();
   const sql = await getSql();
   const rows = await sql<{
     id: string;
@@ -336,7 +335,7 @@ export const annualRanking = createServerFn({ method: "GET" }).handler(async () 
     join tournaments tr on tr.id = te.tournament_id
     left join matches m on m.tournament_id = te.tournament_id
       and (m.team1_id = te.id or m.team2_id = te.id)
-    where p.status = 'active'
+    where p.status = 'active' and tr.id <> all(${DEMO_TOURNAMENTS}::text[])
     group by p.id, p.first_name, p.last_name, p.club
     having count(distinct te.tournament_id) > 0
     order by

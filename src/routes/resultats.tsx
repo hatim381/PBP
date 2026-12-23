@@ -1,9 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { EmptyState } from "@/components/empty-state";
+import { createFileRoute } from "@tanstack/react-router";
 import { PublicShell } from "@/components/layout/public-shell";
 import { TournamentCard } from "@/components/tournament-card";
-import { Button } from "@/components/ui/button";
 import { annualRanking, listTournaments, type AnnualRankingRow, type ListedTournament } from "@/lib/server/api-public";
 import { fullName } from "@/lib/utils";
 
@@ -34,17 +32,17 @@ function Resultats() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-sand-400">Mémoire du club</p>
-        <h1 className="mt-2 font-display text-4xl sm:text-5xl">Résultats</h1>
-        <p className="mt-2 max-w-xl text-muted-light">
-          Historique des concours, vainqueurs et classement des joueurs sur l'ensemble des épreuves.
+        <h1 className="mt-2 font-display text-6xl sm:text-7xl">Résultats</h1>
+        <p className="mt-3 max-w-prose text-lg">
+          Les concours joués, leurs vainqueurs et le classement des joueurs.
         </p>
 
+        {rankingRows.length > 0 && (
         <section className="mt-10">
           <h2 className="font-display text-2xl">Classement des joueurs</h2>
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-cream/10">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-chalk">
             <table className="w-full min-w-[32rem] text-sm">
-              <thead className="bg-navy-850 text-[11px] uppercase tracking-wider text-muted-light">
+              <thead className="bg-chalk text-xs text-ink-soft">
                 <tr>
                   <th className="px-3 py-2 text-left">Rang</th>
                   <th className="px-3 py-2 text-left">Joueur</th>
@@ -55,11 +53,11 @@ function Resultats() {
               </thead>
               <tbody>
                 {rankingRows.map((row) => (
-                  <tr key={row.playerId} className="border-t border-cream/8">
+                  <tr key={row.playerId} className="border-t border-line">
                     <td className="px-3 py-2.5 font-display">{row.rank}</td>
                     <td className="px-3 py-2.5">
                       {fullName(row.firstName, row.lastName)}
-                      <span className="ml-2 text-xs text-muted-light">{row.club}</span>
+                      <span className="ml-2 text-xs text-ink-soft">{row.club}</span>
                     </td>
                     <td className="px-3 py-2.5 text-center tabular-nums">{row.tournaments}</td>
                     <td className="px-3 py-2.5 text-center tabular-nums">{row.wins}</td>
@@ -70,23 +68,25 @@ function Resultats() {
             </table>
           </div>
         </section>
+        )}
 
         <section className="mt-12">
           <h2 className="font-display text-2xl">Anciens concours</h2>
           <div className="mt-4 grid gap-3">
-            {archived.length === 0 ? (
-              <EmptyState
-                title="Pas encore d'archive"
-                body="Les concours terminés restent consultables ici, avec poules, matchs et classements."
-                actions={
-                  <Button asChild variant="outline">
-                    <Link to="/concours">Voir les concours</Link>
-                  </Button>
-                }
-              />
-            ) : (
-              archived.map((t) => <TournamentCard key={t.id} t={t} />)
-            )}
+            {archived.map((t) => (
+              <TournamentCard key={t.id} t={t} />
+            ))}
+            <div className="grid grid-cols-[4rem_1fr] items-center gap-x-5 rounded-lg border border-line bg-chalk p-4 sm:grid-cols-[5rem_1fr]">
+              <p className="text-center font-display text-2xl">
+                <span className="block text-5xl">18</span>oct 2026
+              </p>
+              <div>
+                <h3 className="font-display text-3xl">Open en doublettes</h3>
+                <p className="mt-1 text-ink-soft">
+                  34 équipes inscrites : 17 hommes, 14 mixtes et 3 femmes. Le classement n'a pas été saisi sur le site.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
       </div>

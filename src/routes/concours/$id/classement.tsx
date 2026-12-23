@@ -10,12 +10,12 @@ function Classement() {
   const { data } = useSnapshot(id);
   if (!data) return null;
   if (!data.pools.length) {
-    return <p className="text-sm text-muted-light">Le classement sera calculé après le tirage.</p>;
+    return <p className="text-sm text-ink-soft">Le classement sera calculé après le tirage.</p>;
   }
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-light">
-        Départage : {data.tournament.rankingCriteria.map((c) => CRITERIA_LABELS[c]).join(" · ")}. Les
+      <p className="text-sm text-ink-soft">
+        Départage : {data.tournament.rankingCriteria.map((c) => CRITERIA_LABELS[c]).join(", ")}. Les
         lignes sablées sont qualifiées.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">

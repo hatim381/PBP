@@ -10,7 +10,7 @@ function Poules() {
   const { data } = useSnapshot(id);
   if (!data) return null;
   if (!data.pools.length) {
-    return <p className="text-sm text-muted-light">Les poules seront affichées après le tirage au sort.</p>;
+    return <p className="text-sm text-ink-soft">Les poules seront affichées après le tirage au sort.</p>;
   }
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -21,7 +21,7 @@ function Poules() {
             {p.teamIds.map((tid) => {
               const team = data.teams.find((t) => t.id === tid);
               return (
-                <div key={tid} className="rounded-lg border border-cream/10 px-3 py-2">
+                <div key={tid} className="rounded-lg border border-line px-3 py-2">
                   <TeamLine team={team} size="sm" />
                 </div>
               );

@@ -8,7 +8,7 @@ export function TabsList({ className, ...props }: ComponentPropsWithoutRef<typeo
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex h-11 items-center gap-1 overflow-x-auto rounded-xl border border-cream/10 bg-navy-950/40 p-1",
+        "inline-flex h-11 items-center gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1",
         className,
       )}
       {...props}
@@ -20,7 +20,7 @@ export function TabsTrigger({ className, ...props }: ComponentPropsWithoutRef<ty
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-cream/60 transition-colors data-[state=active]:bg-sand-500 data-[state=active]:text-navy-900 hover:text-cream",
+        "inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-ink-soft transition-colors data-[state=active]:bg-volet data-[state=active]:text-white hover:text-ink",
         className,
       )}
       {...props}

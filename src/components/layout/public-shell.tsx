@@ -1,65 +1,69 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, House, Menu, Trophy, Users } from "lucide-react";
+import { CalendarDays, House, ListOrdered, MapPin, Menu, Radio, Trophy, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { AuthSlot } from "@/components/auth-slot";
 import { Wordmark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { TERRAIN } from "@/lib/season";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/", label: "Accueil" },
+  { to: "/calendrier", label: "Calendrier" },
   { to: "/concours", label: "Concours" },
-  { to: "/inscriptions", label: "Inscriptions" },
   { to: "/resultats", label: "Résultats" },
-  { to: "/association", label: "Association" },
+  { to: "/terrain", label: "Le terrain" },
+  { to: "/association", label: "Le club" },
 ] as const;
 
-export function PublicShell({
-  children,
-  paper = false,
-  tournamentId,
-}: {
-  children: ReactNode;
-  paper?: boolean;
-  tournamentId?: string;
-}) {
+const DOCK = [
+  { to: "/", label: "Accueil", icon: House },
+  { to: "/calendrier", label: "Calendrier", icon: CalendarDays },
+  { to: "/concours", label: "Concours", icon: Trophy },
+  { to: "/resultats", label: "Résultats", icon: ListOrdered },
+  { to: "/terrain", label: "Terrain", icon: MapPin },
+] as const;
+
+const DOCK_CONCOURS = [
+  { to: "/", label: "Accueil", icon: House, match: "" },
+  { to: "/concours/$id", label: "Fiche", icon: Trophy, match: "" },
+  { to: "/concours/$id/live", label: "Direct", icon: Radio, match: "/live" },
+  { to: "/concours/$id/classement", label: "Classement", icon: ListOrdered, match: "/classement" },
+  { to: "/concours/$id/equipe", label: "Mon équipe", icon: Users, match: "/equipe" },
+] as const;
+
+export function PublicShell({ children, tournamentId }: { children: ReactNode; tournamentId?: string }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
   const dockClass = (active: boolean) =>
     cn(
-      "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium",
-      active ? "text-sand-400" : "text-cream/60",
+      "flex min-h-15 flex-col items-center justify-center gap-1 border-t-3 px-1 text-xs font-medium",
+      active ? "border-volet text-volet" : "border-transparent text-ink-soft",
     );
 
   return (
-    <div className={cn("min-h-dvh", paper ? "paper-page" : "bg-navy-900 text-cream")}>
-      <header
-        className={cn(
-          "sticky top-0 z-40 border-b backdrop-blur-md",
-          paper ? "border-navy-900/10 bg-paper/90" : "border-cream/10 bg-navy-900/85",
-        )}
+    <div className="flex min-h-dvh flex-col bg-gravel text-ink">
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-volet focus:px-4 focus:py-3 focus:text-white"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link to="/" className="shrink-0">
-            <Wordmark compact invert={paper} />
+        Aller au contenu
+      </a>
+      <header className="sticky top-0 z-40 border-b border-line bg-chalk">
+        <div className="mx-auto flex h-17 max-w-6xl items-center justify-between gap-3 px-4">
+          <Link to="/" className="shrink-0" aria-label="Pétanque Bohra Paris, accueil">
+            <Wordmark compact />
           </Link>
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
+          <nav className="hidden items-stretch gap-6 self-stretch lg:flex" aria-label="Navigation principale">
             {NAV.map((item) => {
-              const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+              const active = pathname.startsWith(item.to);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    paper
-                      ? active
-                        ? "bg-navy-900 text-cream"
-                        : "text-navy-700 hover:bg-navy-900/5"
-                      : active
-                        ? "bg-cream/10 text-cream"
-                        : "text-cream/70 hover:bg-cream/8 hover:text-cream",
+                    "flex items-center border-y-3 border-transparent text-lg font-medium",
+                    active ? "border-b-volet text-volet" : "text-ink hover:text-volet",
                   )}
                 >
                   {item.label}
@@ -68,44 +72,27 @@ export function PublicShell({
             })}
           </nav>
           <div className="flex items-center gap-2">
-            <AuthSlot invert={paper} />
+            <AuthSlot />
             <Sheet open={open} onOpenChange={setOpen}>
-              <Button
-                size="icon"
-                variant={paper ? "invert" : "ghost"}
-                className="lg:hidden"
-                onClick={() => setOpen(true)}
-                aria-label="Ouvrir le menu"
-              >
-                <Menu className="size-5" />
+              <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Ouvrir le menu">
+                <Menu className="size-6!" />
               </Button>
               <SheetContent side="right">
-                <div className="px-5 pt-12">
+                <div className="px-5 pt-14">
                   <Wordmark />
-                  <nav className="mt-8 flex flex-col gap-1" aria-label="Menu mobile">
-                    {NAV.map((item) => (
+                  <nav className="mt-8 flex flex-col" aria-label="Menu mobile">
+                    {[...NAV, { to: "/inscriptions", label: "Inscrire une équipe" } as const].map((item) => (
                       <Link
                         key={item.to}
                         to={item.to}
                         onClick={() => setOpen(false)}
-                        className="rounded-lg px-3 py-3 text-base text-cream hover:bg-cream/8"
+                        className="border-b border-line py-3.5 text-lg font-medium"
                       >
                         {item.label}
                       </Link>
                     ))}
-                    <Link
-                      to="/contact"
-                      onClick={() => setOpen(false)}
-                      className="rounded-lg px-3 py-3 text-base text-cream hover:bg-cream/8"
-                    >
-                      Contact
-                    </Link>
-                    <Link
-                      to="/app"
-                      onClick={() => setOpen(false)}
-                      className="rounded-lg px-3 py-3 text-base text-sand-400 hover:bg-cream/8"
-                    >
-                      Organisation
+                    <Link to="/app" onClick={() => setOpen(false)} className="py-3.5 text-lg font-medium text-volet">
+                      Espace organisateur
                     </Link>
                   </nav>
                 </div>
@@ -114,111 +101,56 @@ export function PublicShell({
           </div>
         </div>
       </header>
-      <main className="pb-24 lg:pb-0">{children}</main>
+      <main id="contenu" className="flex-1">
+        {children}
+      </main>
+      <footer className="mt-16 bg-volet-deep pb-20 text-white lg:pb-0">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1fr_auto]">
+          <div>
+            <p className="font-display text-3xl">Pétanque Bohra Paris</p>
+            <p className="mt-2 max-w-md text-white/85">
+              On joue au {TERRAIN.address}, sur le terrain du club Ozoir Pétanque.
+            </p>
+          </div>
+          <nav className="grid grid-cols-2 gap-x-10 gap-y-2 self-start" aria-label="Pied de page">
+            {[...NAV, { to: "/inscriptions", label: "Inscriptions" } as const, { to: "/app", label: "Organisateurs" } as const].map(
+              (item) => (
+                <Link key={item.to} to={item.to} className="underline-offset-4 hover:underline">
+                  {item.label}
+                </Link>
+              ),
+            )}
+          </nav>
+        </div>
+      </footer>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-cream/10 bg-navy-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-chalk pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Raccourcis"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
-          {tournamentId ? (
-            <>
-              <li>
-                <Link to="/" className={dockClass(pathname === "/")}>
-                  <House className="size-5" aria-hidden />
-                  Accueil
-                </Link>
-              </li>
-              <li>
-                <Link to="/concours" className={dockClass(pathname.startsWith("/concours"))}>
-                  <Trophy className="size-5" aria-hidden />
-                  Concours
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/concours/$id/live"
-                  params={{ id: tournamentId }}
-                  className={dockClass(pathname.includes("/live"))}
-                >
-                  <CalendarDays className="size-5" aria-hidden />
-                  Matchs
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/concours/$id/classement"
-                  params={{ id: tournamentId }}
-                  className={dockClass(pathname.includes("/classement"))}
-                >
-                  <Trophy className="size-5" aria-hidden />
-                  Classement
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/concours/$id/equipe"
-                  params={{ id: tournamentId }}
-                  className={dockClass(pathname.includes("/equipe"))}
-                >
-                  <Users className="size-5" aria-hidden />
-                  Mon équipe
-                </Link>
-              </li>
-            </>
-          ) : (
-            <>
-              <li>
-                <Link to="/" className={dockClass(pathname === "/")}>
-                  <House className="size-5" aria-hidden />
-                  Accueil
-                </Link>
-              </li>
-              <li>
-                <Link to="/concours" className={dockClass(pathname.startsWith("/concours"))}>
-                  <Trophy className="size-5" aria-hidden />
-                  Concours
-                </Link>
-              </li>
-              <li>
-                <Link to="/inscriptions" className={dockClass(pathname.startsWith("/inscriptions"))}>
-                  <CalendarDays className="size-5" aria-hidden />
-                  Inscriptions
-                </Link>
-              </li>
-              <li>
-                <Link to="/resultats" className={dockClass(pathname.startsWith("/resultats"))}>
-                  <Trophy className="size-5" aria-hidden />
-                  Résultats
-                </Link>
-              </li>
-              <li>
-                <Link to="/association" className={dockClass(pathname.startsWith("/association"))}>
-                  <Users className="size-5" aria-hidden />
-                  Club
-                </Link>
-              </li>
-            </>
-          )}
+          {tournamentId
+            ? DOCK_CONCOURS.map((d) => {
+                const base = `/concours/${tournamentId}`;
+                const active = d.to === "/" ? false : d.match ? pathname.endsWith(d.match) : pathname === base;
+                return (
+                  <li key={d.to}>
+                    <Link to={d.to} params={{ id: tournamentId }} className={dockClass(active)}>
+                      <d.icon className="size-5" aria-hidden />
+                      {d.label}
+                    </Link>
+                  </li>
+                );
+              })
+            : DOCK.map((d) => (
+                <li key={d.to}>
+                  <Link to={d.to} className={dockClass(d.to === "/" ? pathname === "/" : pathname.startsWith(d.to))}>
+                    <d.icon className="size-5" aria-hidden />
+                    {d.label}
+                  </Link>
+                </li>
+              ))}
         </ul>
       </nav>
-      <footer className={cn("mt-16 border-t", paper ? "border-navy-900/10" : "border-cream/10")}>
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className={paper ? "text-navy-600" : "text-muted-light"}>
-            Pétanque Bohra Paris · Square des Batignolles
-          </p>
-          <div className={cn("flex flex-wrap gap-4", paper ? "text-navy-500" : "text-muted-light/80")}>
-            <Link to="/association" className="hover:underline">
-              Association
-            </Link>
-            <Link to="/contact" className="hover:underline">
-              Contact
-            </Link>
-            <Link to="/app" className="hover:underline">
-              Organisation
-            </Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

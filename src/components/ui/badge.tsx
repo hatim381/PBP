@@ -3,18 +3,18 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide uppercase",
+  "inline-flex items-center rounded-sm px-2 py-0.5 text-sm font-semibold",
   {
     variants: {
       variant: {
-        default: "bg-sand-500/15 text-sand-400",
-        navy: "bg-navy-700 text-cream/80",
-        success: "bg-success/20 text-success-fg",
-        danger: "bg-danger/20 text-danger-fg",
-        warn: "bg-warn/20 text-warn-fg",
-        live: "bg-live/20 text-live",
-        outline: "border border-cream/20 text-cream/80",
-        paper: "bg-navy-900/8 text-navy-700",
+        default: "bg-volet/10 text-volet",
+        navy: "bg-ink/8 text-ink-soft",
+        success: "bg-mousse/12 text-mousse",
+        danger: "bg-brique/12 text-brique",
+        warn: "bg-ambre/12 text-ambre",
+        live: "bg-brique/12 text-brique",
+        outline: "border border-line text-ink",
+        paper: "bg-chalk text-ink-soft",
       },
     },
     defaultVariants: { variant: "default" },

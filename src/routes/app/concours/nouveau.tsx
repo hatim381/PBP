@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CRITERIA_LABELS, FORMAT_OPTIONS, RANKING_CRITERIA, type RankingCriterion, type TeamFormat } from "@/lib/engine/types";
+import { FORMAT_PLURAL, SEASON, TERRAIN, eventDate, isPast, todayInParis } from "@/lib/season";
 import { createTournament } from "@/lib/server/api-staff";
 
 export const Route = createFileRoute("/app/concours/nouveau")({ component: Nouveau });
@@ -18,8 +19,8 @@ function Nouveau() {
   const [description, setDescription] = useState("");
   const [date, setDate] = useState("");
   const [startTime, setStartTime] = useState("09:00");
-  const [venueName, setVenueName] = useState("Square des Batignolles");
-  const [address, setAddress] = useState("Place Charles Fillion, 75017 Paris");
+  const [venueName, setVenueName] = useState<string>(TERRAIN.name);
+  const [address, setAddress] = useState<string>(TERRAIN.address);
   const [courtCount, setCourtCount] = useState(8);
   const [maxTeams, setMaxTeams] = useState(32);
   const [teamFormat, setTeamFormat] = useState<TeamFormat>("doublette");
@@ -70,8 +71,36 @@ function Nouveau() {
     >
       <div>
         <h1 className="font-display text-4xl">Nouveau concours</h1>
-        <p className="text-sm text-muted-light">Étape 1 — créer et configurer l'épreuve.</p>
+        <p className="text-sm text-ink-soft">Partez d'une date du calendrier, puis complétez.</p>
       </div>
+      <Field label="Épreuve du calendrier 2027">
+        <Select
+          onValueChange={(v) => {
+            const [eventId, index] = v.split("|");
+            const event = SEASON.find((e) => e.id === eventId);
+            const epreuve = event?.epreuves?.[Number(index)];
+            if (!event || !epreuve) return;
+            setName(epreuve.public === "Mixte" ? event.title : `${event.title}, ${epreuve.public.toLowerCase()}`);
+            setDescription(event.detail ?? "");
+            setDate(event.date);
+            setTeamFormat(epreuve.format);
+          }}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Choisir pour préremplir" />
+          </SelectTrigger>
+          <SelectContent className="max-w-[92vw]">
+            {SEASON.filter((e) => !isPast(e, todayInParis())).flatMap((e) =>
+              (e.epreuves ?? []).map((x, i) => (
+                <SelectItem key={`${e.id}|${i}`} value={`${e.id}|${i}`}>
+                  {e.title}, {FORMAT_PLURAL[x.format].toLowerCase()}
+                  {x.public === "Mixte" ? "" : ` ${x.public.toLowerCase()}`} ({eventDate(e)})
+                </SelectItem>
+              )),
+            )}
+          </SelectContent>
+        </Select>
+      </Field>
       <Field label="Nom">
         <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Grand Prix PBP" />
       </Field>
@@ -133,7 +162,7 @@ function Nouveau() {
               key={c}
               type="button"
               onClick={() => toggleCriterion(c)}
-              className={`rounded-full px-3 py-1.5 text-xs ${criteria.includes(c) ? "bg-sand-500 text-navy-900" : "bg-cream/10 text-cream/70"}`}
+              className={`rounded-full px-3 py-1.5 text-xs ${criteria.includes(c) ? "bg-volet text-white" : "bg-ink/7 text-ink-soft"}`}
             >
               {criteria.includes(c) ? `${criteria.indexOf(c) + 1}. ` : ""}
               {CRITERIA_LABELS[c]}

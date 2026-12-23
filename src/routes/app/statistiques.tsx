@@ -18,9 +18,9 @@ function Stats() {
         <Stat n={dash.data?.validatedTeams ?? 0} l="Équipes validées" />
         <Stat n={dash.data?.matchesDone ?? 0} l="Matchs joués" />
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-cream/10">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-chalk">
         <table className="w-full min-w-[32rem] text-sm">
-          <thead className="bg-navy-900 text-[11px] uppercase tracking-wider text-muted-light">
+          <thead className="bg-chalk text-xs text-ink-soft">
             <tr>
               <th className="px-3 py-2 text-left">Concours</th>
               <th className="px-3 py-2 text-left">Date</th>
@@ -31,13 +31,13 @@ function Stats() {
           </thead>
           <tbody>
             {(list.data ?? []).map((t) => (
-              <tr key={t.id} className="border-t border-cream/8">
+              <tr key={t.id} className="border-t border-line">
                 <td className="px-3 py-3">
-                  <Link to="/app/concours/$id" params={{ id: t.id }} className="hover:text-sand-400">
+                  <Link to="/app/concours/$id" params={{ id: t.id }} className="hover:text-volet">
                     {t.name}
                   </Link>
                 </td>
-                <td className="px-3 py-3 text-muted-light">{formatDateShort(t.date)}</td>
+                <td className="px-3 py-3 text-ink-soft">{formatDateShort(t.date)}</td>
                 <td className="px-3 py-3 text-center tabular-nums">{t.validatedCount}</td>
                 <td className="px-3 py-3 text-center tabular-nums">
                   {t.matchesDone}/{t.matchCount}
@@ -52,9 +52,9 @@ function Stats() {
       </div>
       <div>
         <h2 className="mb-3 font-display text-2xl">Classement annuel</h2>
-        <div className="overflow-x-auto rounded-2xl border border-cream/10">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-chalk">
           <table className="w-full min-w-[32rem] text-sm">
-            <thead className="bg-navy-900 text-[11px] uppercase tracking-wider text-muted-light">
+            <thead className="bg-chalk text-xs text-ink-soft">
               <tr>
                 <th className="px-3 py-2 text-left">Rang</th>
                 <th className="px-3 py-2 text-left">Joueur</th>
@@ -65,7 +65,7 @@ function Stats() {
             </thead>
             <tbody>
               {(ranking.data ?? []).map((row) => (
-                <tr key={row.playerId} className="border-t border-cream/8">
+                <tr key={row.playerId} className="border-t border-line">
                   <td className="px-3 py-2.5 font-display">{row.rank}</td>
                   <td className="px-3 py-2.5">{fullName(row.firstName, row.lastName)}</td>
                   <td className="px-3 py-2.5 text-center tabular-nums">{row.tournaments}</td>
@@ -83,9 +83,9 @@ function Stats() {
 
 function Stat({ n, l }: { n: number; l: string }) {
   return (
-    <div className="rounded-2xl border border-cream/10 bg-navy-900 p-4">
+    <div className="rounded-2xl border border-line bg-chalk p-4">
       <p className="font-display text-3xl tabular-nums">{n}</p>
-      <p className="text-xs text-muted-light">{l}</p>
+      <p className="text-xs text-ink-soft">{l}</p>
     </div>
   );
 }

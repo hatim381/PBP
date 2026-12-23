@@ -54,9 +54,9 @@ function Inscription() {
   if (!t) return null;
   if (t.status !== "registrations_open") {
     return (
-      <div className="rounded-2xl border border-cream/10 bg-navy-850 p-6">
+      <div className="rounded-2xl border border-line bg-chalk p-6">
         <h2 className="font-display text-2xl">Inscriptions fermées</h2>
-        <p className="mt-2 text-sm text-muted-light">Ce concours n'accepte plus de nouvelles équipes.</p>
+        <p className="mt-2 text-sm text-ink-soft">Ce concours n'accepte plus de nouvelles équipes.</p>
         <Button asChild className="mt-4" variant="outline">
           <Link to="/concours/$id" params={{ id }}>
             Retour à la fiche
@@ -68,15 +68,15 @@ function Inscription() {
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-sand-500/30 bg-navy-850 p-6">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-sand-400">Inscription reçue</p>
+      <div className="rounded-2xl border border-volet/50 bg-chalk p-6">
+        <p className="text-xs text-volet">Inscription reçue</p>
         <h2 className="mt-2 font-display text-3xl">{done.name}</h2>
-        <p className="mt-3 text-sm text-cream/80">
-          Numéro d'équipe <span className="font-mono text-sand-400">{done.number}</span>
+        <p className="mt-3 text-sm text-ink">
+          Numéro d'équipe <span className="font-mono text-volet">{done.number}</span>
           <span className="mx-2">·</span>
           {TEAM_STATUS_LABELS[done.status as keyof typeof TEAM_STATUS_LABELS] ?? done.status}
         </p>
-        <p className="mt-2 text-sm text-muted-light">
+        <p className="mt-2 text-sm text-ink-soft">
           Conservez ce numéro. L'organisateur valide l'équipe, puis le tirage et les matchs apparaissent ici.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
@@ -105,8 +105,8 @@ function Inscription() {
     >
       <div>
         <h2 className="font-display text-3xl">Inscrire une équipe</h2>
-        <p className="mt-1 text-sm text-muted-light">
-          {formatLabel(t.teamFormat)} · {t.maxTeams} équipes maximum · {t.venueName}
+        <p className="mt-1 text-sm text-ink-soft">
+          {formatLabel(t.teamFormat)}, {t.maxTeams} équipes maximum. {t.venueName}
         </p>
       </div>
       <div className="space-y-1.5">
@@ -119,7 +119,7 @@ function Inscription() {
         />
       </div>
       {players.map((p, i) => (
-        <fieldset key={i} className="space-y-3 rounded-2xl border border-cream/10 p-4">
+        <fieldset key={i} className="space-y-3 rounded-2xl border border-line p-4">
           <legend className="px-1 text-sm font-medium">Joueur {i + 1}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">

@@ -34,15 +34,14 @@ function TournamentLayout() {
 
   return (
     <PublicShell tournamentId={id}>
-      <div className="border-b border-cream/10 bg-navy-850/50">
+      <div className="border-b border-line bg-chalk">
         <div className="mx-auto max-w-6xl px-4 py-8">
           {t ? (
             <>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-sand-400">{t.venueName}</p>
-                  <h1 className="mt-1 font-display text-4xl">{t.name}</h1>
-                  <p className="mt-2 max-w-2xl text-sm text-muted-light">{t.description}</p>
+                  <h1 className="mt-1 font-display text-5xl sm:text-6xl">{t.name}</h1>
+                  <p className="mt-2 max-w-2xl text-sm text-ink-soft">{t.description}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <TournamentStatusBadge status={t.status} />
@@ -55,11 +54,12 @@ function TournamentLayout() {
                   ) : null}
                 </div>
               </div>
-              <p className="mt-4 flex flex-wrap gap-4 text-sm text-cream/70">
+              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-ink-soft">
                 <span>
-                  {formatDateFr(t.date)} {t.startTime ? `· ${t.startTime}` : ""}
+                  {formatDateFr(t.date)} {t.startTime ? `à ${t.startTime.replace(":", "h")}` : ""}
                 </span>
                 <span>{formatLabel(t.teamFormat)}</span>
+                <span>{t.venueName}</span>
                 <span>{t.courtCount} terrains</span>
                 <span>Parties en {t.targetPoints} points</span>
                 <span>
@@ -68,7 +68,7 @@ function TournamentLayout() {
               </p>
             </>
           ) : (
-            <div className="h-24 animate-pulse rounded-xl bg-cream/8" />
+            <div className="h-24 animate-pulse rounded-xl bg-ink/7" />
           )}
         </div>
         <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-3">
@@ -82,8 +82,8 @@ function TournamentLayout() {
                 to={tab.to}
                 params={{ id }}
                 className={cn(
-                  "min-h-11 shrink-0 rounded-full px-4 py-2 text-sm font-medium",
-                  active ? "bg-sand-500 text-navy-900" : "text-cream/70 hover:bg-cream/8",
+                  "flex min-h-11 shrink-0 items-center rounded-md px-4 text-sm font-medium",
+                  active ? "bg-volet text-white" : "text-ink-soft hover:bg-ink/7",
                 )}
               >
                 {tab.label}
@@ -93,7 +93,7 @@ function TournamentLayout() {
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-4 py-8">
-        {q.data ? <Outlet /> : <p className="text-sm text-muted-light">Chargement…</p>}
+        {q.data ? <Outlet /> : <p className="text-sm text-ink-soft">Chargement…</p>}
       </div>
     </PublicShell>
   );

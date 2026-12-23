@@ -1,79 +1,46 @@
-import { CircleDot, Clock3, MapPin } from "lucide-react";
 import { buildCourtBoard, teamName } from "@/lib/court-board";
 import type { Court, Match, Team } from "@/lib/server/types";
 import { cn } from "@/lib/utils";
 
-const STATE_LABEL = {
-  live: "Match en cours",
-  upcoming: "Prochain match",
-  free: "Disponible",
-} as const;
+const STATE_LABEL = { live: "En cours", upcoming: "Prochain match", free: "Libre" } as const;
 
-export function CourtBoard({
-  courts,
-  matches,
-  teams,
-}: {
-  courts: Court[];
-  matches: Match[];
-  teams: Team[];
-}) {
+/** Les terrains côte à côte, comme sur place : une piste de gravier entre deux madriers. */
+export function CourtBoard({ courts, matches, teams }: { courts: Court[]; matches: Match[]; teams: Team[] }) {
   const rows = buildCourtBoard(courts, matches);
-  if (!rows.length) {
-    return <p className="text-sm text-muted-light">Aucun terrain configuré pour ce concours.</p>;
-  }
+  if (!rows.length) return <p className="text-ink-soft">Aucun terrain configuré pour ce concours.</p>;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="gravier">
+      <div className="madrier" />
       {rows.map((row) => {
         const match = row.current ?? row.next;
+        const live = row.state === "live";
         return (
-          <article
-            key={row.court.id}
-            className={cn(
-              "rounded-2xl border p-4",
-              row.state === "live"
-                ? "border-live/40 bg-live/8"
-                : row.state === "upcoming"
-                  ? "border-sand-500/30 bg-navy-850"
-                  : "border-cream/10 bg-navy-850",
-            )}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="flex items-center gap-2 font-display text-xl">
-                <MapPin className="size-4 text-sand-400" aria-hidden />
-                {row.court.name}
-              </p>
-              <span
+          <div key={row.court.id}>
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3.5 sm:grid-cols-[8rem_1fr_11rem]">
+              <p className="font-display text-2xl">{row.court.name}</p>
+              <p
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] uppercase tracking-wide",
-                  row.state === "live"
-                    ? "bg-live/20 text-live"
-                    : row.state === "upcoming"
-                      ? "bg-sand-500/15 text-sand-400"
-                      : "bg-success/15 text-success-fg",
+                  "justify-self-end font-medium sm:order-last",
+                  live ? "text-brique" : "text-ink-soft",
                 )}
               >
-                {row.state === "live" ? (
-                  <CircleDot className="size-3" aria-hidden />
-                ) : (
-                  <Clock3 className="size-3" aria-hidden />
-                )}
                 {STATE_LABEL[row.state]}
-              </span>
-            </div>
-            {match ? (
-              <p className="mt-3 text-sm text-cream/85">
-                {teamName(teams, match.team1Id)}
-                <span className="mx-1.5 text-muted-light">–</span>
-                {teamName(teams, match.team2Id)}
+                {!live && match?.scheduledAt ? ` ${match.scheduledAt}` : ""}
               </p>
-            ) : (
-              <p className="mt-3 text-sm text-muted-light">Aucun match affecté.</p>
-            )}
-            <p className="mt-2 text-xs text-muted-light">
-              {match?.scheduledAt ? `Heure ${match.scheduledAt}` : `${row.doneCount} match${row.doneCount > 1 ? "s" : ""} terminé${row.doneCount > 1 ? "s" : ""}`}
-            </p>
-          </article>
+              {match ? (
+                <p className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-lg sm:col-span-1">
+                  <span className="truncate text-right font-semibold">{teamName(teams, match.team1Id)}</span>
+                  <span className={cn("score-digit font-display text-3xl", live ? "text-brique" : "text-ink-soft")}>
+                    {live ? `${match.score1 ?? 0} : ${match.score2 ?? 0}` : <span className="font-sans text-base font-normal">contre</span>}
+                  </span>
+                  <span className="truncate font-semibold">{teamName(teams, match.team2Id)}</span>
+                </p>
+              ) : (
+                <p className="col-span-2 text-ink-soft sm:col-span-1 sm:text-center">Aucun match affecté</p>
+              )}
+            </div>
+            <div className="madrier" />
+          </div>
         );
       })}
     </div>

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/login")({ component: Login });
 function frenchAuthError(raw: string): string {
   const msg = raw.toLowerCase();
   if (msg.includes("invalid origin") || msg.includes("unable to verify")) {
-    return "Ouvrez l'application via http://127.0.0.1:8080 (pas une autre adresse).";
+    return "Connexion refusée depuis cette adresse. Ouvrez le site depuis son adresse habituelle.";
   }
   if (msg.includes("already exists") || msg.includes("user already")) {
     return "Ce compte existe déjà. Connectez-vous, ou utilisez un autre e-mail.";
@@ -32,7 +32,7 @@ function frenchAuthError(raw: string): string {
 }
 
 function Login() {
-  const [mode, setMode] = useState<"in" | "up">("up");
+  const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -79,26 +79,26 @@ function Login() {
   }
 
   return (
-    <main className="court-grain grid min-h-dvh place-items-center bg-navy-900 px-4 py-10 text-cream">
-      <div className="w-full max-w-md rounded-3xl border border-cream/10 bg-navy-850 p-6 shadow-[var(--shadow-soft)] sm:p-8">
+    <main className="gravier grid min-h-dvh place-items-center bg-chalk px-4 py-10 text-ink">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-chalk p-6 shadow-panel sm:p-8">
         <Link to="/" className="mb-6 inline-block">
           <Wordmark />
         </Link>
         <h1 className="font-display text-3xl">
           {mode === "up" ? "Créer un compte" : "Connexion"}
         </h1>
-        <p className="mt-2 text-sm text-muted-light">
+        <p className="mt-2 text-sm text-ink-soft">
           {mode === "up"
-            ? "Le premier compte devient administrateur du club et peut créer les concours."
-            : "Espace organisateur — concours, équipes et scores."}
+            ? "Un administrateur du club devra ensuite vous donner l'accès organisateur."
+            : "Pour les organisateurs : concours, équipes et scores."}
         </p>
 
         {authEnabled ? (
           <div className="mt-6 space-y-3">
-            <div className="grid grid-cols-2 rounded-xl border border-cream/10 p-1">
+            <div className="grid grid-cols-2 rounded-xl border border-line p-1">
               <button
                 type="button"
-                className={`h-11 rounded-lg text-sm font-medium ${mode === "up" ? "bg-sand-500 text-navy-900" : "text-cream/70"}`}
+                className={`h-11 rounded-lg text-sm font-medium ${mode === "up" ? "bg-volet text-white" : "text-ink-soft"}`}
                 onClick={() => {
                   setMode("up");
                   setError(null);
@@ -108,7 +108,7 @@ function Login() {
               </button>
               <button
                 type="button"
-                className={`h-11 rounded-lg text-sm font-medium ${mode === "in" ? "bg-sand-500 text-navy-900" : "text-cream/70"}`}
+                className={`h-11 rounded-lg text-sm font-medium ${mode === "in" ? "bg-volet text-white" : "text-ink-soft"}`}
                 onClick={() => {
                   setMode("in");
                   setError(null);
@@ -127,7 +127,7 @@ function Login() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Hatim Adnane"
+                    placeholder="Prénom et nom"
                     autoComplete="name"
                   />
                 </div>
@@ -171,7 +171,7 @@ function Login() {
                 </div>
               )}
               {error && (
-                <p className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger-fg" role="alert">
+                <p className="rounded-xl border border-brique/30 bg-brique/10 px-3 py-2 text-sm text-brique" role="alert">
                   {error}
                 </p>
               )}
@@ -180,10 +180,10 @@ function Login() {
               </Button>
             </form>
 
-            <div className="flex items-center gap-3 py-1 text-xs uppercase tracking-widest text-muted-light">
-              <span className="h-px flex-1 bg-cream/10" />
+            <div className="flex items-center gap-3 py-1 text-xs text-ink-soft">
+              <span className="h-px flex-1 bg-ink/7" />
               ou
-              <span className="h-px flex-1 bg-cream/10" />
+              <span className="h-px flex-1 bg-ink/7" />
             </div>
             {GROK_PROVIDERS.map((p) => (
               <Button
@@ -211,7 +211,7 @@ function Login() {
             ))}
           </div>
         ) : (
-          <p className="mt-6 text-sm text-muted-light">La connexion n'est pas activée.</p>
+          <p className="mt-6 text-sm text-ink-soft">La connexion n'est pas activée.</p>
         )}
       </div>
     </main>

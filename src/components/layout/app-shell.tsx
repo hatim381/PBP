@@ -38,7 +38,7 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
             onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-              active ? "bg-sand-500 text-navy-900" : "text-cream/75 hover:bg-cream/8 hover:text-cream",
+              active ? "bg-volet text-white" : "text-ink hover:bg-ink/7 hover:text-ink",
             )}
           >
             <Icon className="size-4" />
@@ -49,7 +49,7 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
       <Link
         to="/"
         onClick={onNavigate}
-        className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-cream/50 hover:bg-cream/8 hover:text-cream"
+        className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-soft hover:bg-ink/7 hover:text-ink"
       >
         <Dices className="size-4" />
         Site public
@@ -65,31 +65,31 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (isPending) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-navy-900">
-        <div className="size-10 animate-pulse rounded-full bg-cream/10" />
+      <div className="grid min-h-dvh place-items-center bg-chalk">
+        <div className="size-10 animate-pulse rounded-full bg-ink/7" />
       </div>
     );
   }
   if (!user) return <RedirectToSignIn />;
 
   return (
-    <div className="min-h-dvh bg-navy-950 text-cream">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-cream/10 bg-navy-900 md:flex">
+    <div className="min-h-dvh bg-gravel text-ink">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-chalk md:flex">
         <div className="px-4 py-5">
           <Wordmark compact />
         </div>
         <Nav pathname={pathname} />
-        <div className="mt-auto border-t border-cream/10 p-4">
-          <AuthSlot />
+        <div className="mt-auto border-t border-line p-4">
+          <AuthSlot inApp />
         </div>
       </aside>
       <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-cream/10 bg-navy-900/90 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-chalk px-4 backdrop-blur md:hidden">
           <Button size="icon" variant="ghost" onClick={() => setOpen(true)} aria-label="Ouvrir le menu organisateur">
             <Menu className="size-5" />
           </Button>
           <Wordmark compact />
-          <AuthSlot />
+          <AuthSlot inApp />
         </header>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="left">

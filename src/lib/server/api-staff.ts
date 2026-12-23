@@ -16,19 +16,19 @@ import {
 import { ensureMember, requireStaff, writeAudit } from "./authz";
 import { mapPlayer, mapTournament, type PlayerRow, type TournamentRow } from "./mappers";
 import { countValidatedTeams, loadSnapshot, loadTeams, loadTournament, nextTeamNumber } from "./queries";
-import { ensureSeed } from "./seed";
+import { removeDemoData } from "./demo-cleanup";
 import type { QualifiedTeam } from "@/lib/engine/types";
 import { asPgTextArray } from "@/lib/utils";
 
 async function staff(userId: string) {
-  await ensureSeed();
+  await removeDemoData();
   return requireStaff(userId);
 }
 
 export const getMe = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
-    await ensureSeed();
+    await removeDemoData();
     return ensureMember(context.userId);
   });
 

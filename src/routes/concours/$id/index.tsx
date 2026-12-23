@@ -20,8 +20,8 @@ function Overview() {
     <div className="grid gap-8 lg:grid-cols-[1.4fr_0.8fr]">
       <div className="space-y-6">
         {winner && (
-          <div className="rounded-2xl border border-sand-500/40 bg-sand-500/10 p-5">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-sand-400">Vainqueur</p>
+          <div className="rounded-2xl border border-volet/50 bg-volet/10 p-5">
+            <p className="text-xs text-volet">Vainqueur</p>
             <p className="mt-1 font-display text-3xl">{winner.name}</p>
           </div>
         )}
@@ -38,13 +38,13 @@ function Overview() {
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-2xl">Équipes</h2>
-            <span className="text-sm text-muted-light">
+            <span className="text-sm text-ink-soft">
               {validated.length} / {tournament.maxTeams}
             </span>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {teams.map((team) => (
-              <div key={team.id} className="flex items-center justify-between gap-3 rounded-xl border border-cream/10 bg-navy-850 px-4 py-3">
+              <div key={team.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-chalk px-4 py-3">
                 <TeamLine team={team} size="sm" />
                 <TeamStatusBadge status={team.status} />
               </div>
@@ -53,15 +53,15 @@ function Overview() {
         </div>
       </div>
       <aside className="space-y-4">
-        <div className="rounded-2xl border border-cream/10 bg-navy-850 p-5">
+        <div className="rounded-2xl border border-line bg-chalk p-5">
           <h3 className="font-display text-xl">Règlement</h3>
-          <p className="mt-2 text-sm text-muted-light">{tournament.rules || "Règlement standard PBP."}</p>
-          <ul className="mt-4 space-y-1.5 text-sm text-cream/75">
+          <p className="mt-2 text-sm text-ink-soft">{tournament.rules || "Règlement standard PBP."}</p>
+          <ul className="mt-4 space-y-1.5 text-sm text-ink">
             <li>Format {tournament.teamFormat.replaceAll("_", "-")}</li>
             <li>{tournament.qualifiedPerGroup} qualifié{tournament.qualifiedPerGroup > 1 ? "s" : ""} par poule</li>
             <li>Départage :</li>
             {tournament.rankingCriteria.map((c) => (
-              <li key={c} className="pl-3 text-muted-light">
+              <li key={c} className="pl-3 text-ink-soft">
                 {CRITERIA_LABELS[c]}
               </li>
             ))}
@@ -71,7 +71,7 @@ function Overview() {
           <Link
             to="/concours/$id/inscription"
             params={{ id }}
-            className="block rounded-2xl border border-sand-500/30 bg-sand-500/10 px-5 py-4 text-sm text-sand-300 hover:bg-sand-500/15"
+            className="block rounded-2xl border border-volet/50 bg-volet/10 px-5 py-4 text-sm text-volet hover:bg-volet/10"
           >
             Inscrire une équipe — {validated.length}/{tournament.maxTeams} places
           </Link>
@@ -79,14 +79,14 @@ function Overview() {
         <Link
           to="/concours/$id/live"
           params={{ id }}
-          className="block rounded-2xl border border-sand-500/30 bg-sand-500/10 px-5 py-4 text-sm text-sand-300 hover:bg-sand-500/15"
+          className="block rounded-2xl border border-volet/50 bg-volet/10 px-5 py-4 text-sm text-volet hover:bg-volet/10"
         >
           Ouvrir le suivi en direct
         </Link>
         <Link
           to="/concours/$id/equipe"
           params={{ id }}
-          className="block rounded-2xl border border-cream/10 px-5 py-4 text-sm text-cream/80 hover:border-sand-500/30"
+          className="block rounded-2xl border border-line px-5 py-4 text-sm text-ink hover:border-volet/50"
         >
           Retrouver mon équipe, mon terrain et mon prochain match
         </Link>

@@ -1,123 +1,121 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/sofia-sans";
+@import "@fontsource-variable/sofia-sans-extra-condensed";
 
+/* Le terrain d'Ozoir : gravier stabilisé, madriers, volets bleus, clôture rouge. */
 @theme {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "Sofia Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed Variable", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-mono: "Sofia Sans Variable", ui-sans-serif, sans-serif;
 
-  --color-navy-950: #071018;
-  --color-navy-900: #0b1c2c;
-  --color-navy-850: #102437;
-  --color-navy-800: #163044;
-  --color-navy-700: #1e4060;
-  --color-navy-600: #2a5478;
-  --color-navy-500: #3d6e96;
+  --text-xs: 0.9rem;
+  --text-sm: 1rem;
 
-  --color-sand-300: #e2d0b0;
-  --color-sand-400: #d4b896;
-  --color-sand-500: #c4a574;
-  --color-sand-600: #a88754;
-  --color-sand-700: #8a6c3f;
+  --color-gravel: #dad8d2;
+  --color-gravel-deep: #c3beb4;
+  --color-chalk: #f6f5f2;
+  --color-ink: #1a2233;
+  --color-ink-soft: #485061;
+  --color-line: rgb(26 34 51 / 16%);
+  --color-volet: #17479e;
+  --color-volet-deep: #0f2f6b;
+  --color-bois: #75503a;
+  --color-bois-deep: #533625;
+  --color-brique: #b3262f;
+  --color-mousse: #28633f;
+  --color-ambre: #7c4f00;
 
-  --color-cream: #f4ebd8;
-  --color-paper: #fbf7f0;
-  --color-ink: #0b1c2c;
-  --color-muted: #6b7c8c;
-  --color-muted-light: #8aa0b3;
+  --color-background: var(--color-gravel);
+  --color-foreground: var(--color-ink);
+  --color-ring: var(--color-volet);
 
-  --color-success: #3d8a6a;
-  --color-success-fg: #d8f0e4;
-  --color-danger: #b5524a;
-  --color-danger-fg: #f8d9d6;
-  --color-warn: #c4923a;
-  --color-warn-fg: #f7e7c8;
-  --color-live: #d4533a;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
 
-  --color-background: #0b1c2c;
-  --color-foreground: #f4ebd8;
-  --color-card: #102437;
-  --color-card-foreground: #f4ebd8;
-  --color-popover: #163044;
-  --color-popover-foreground: #f4ebd8;
-  --color-primary: #c4a574;
-  --color-primary-foreground: #0b1c2c;
-  --color-secondary: #163044;
-  --color-secondary-foreground: #f4ebd8;
-  --color-accent: #c4a574;
-  --color-accent-foreground: #0b1c2c;
-  --color-destructive: #b5524a;
-  --color-border: rgb(244 235 216 / 12%);
-  --color-input: rgb(244 235 216 / 16%);
-  --color-ring: #c4a574;
-  --color-muted-foreground: #8aa0b3;
-
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
-  --radius: 12px;
-
-  --shadow-soft: 0 12px 40px rgb(7 16 24 / 28%);
-  --shadow-score: inset 0 1px 0 rgb(255 255 255 / 6%), 0 8px 24px rgb(7 16 24 / 35%);
+  --shadow-panel: 0 18px 50px rgb(26 34 51 / 22%);
 }
 
 @layer base {
-  html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
   body {
-    background: var(--color-navy-900);
-    color: var(--color-cream);
+    background: var(--color-gravel);
+    color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3 {
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 
   button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
+  [role="button"]:not(:disabled) { cursor: pointer; }
+
+  * { border-color: var(--color-line); }
+
+  :focus-visible {
+    outline: 3px solid var(--color-volet);
+    outline-offset: 2px;
   }
 
-  * {
-    border-color: var(--color-border);
-  }
-
-  ::selection {
-    background: var(--color-sand-500);
-    color: var(--color-navy-900);
-  }
+  ::selection { background: var(--color-volet); color: white; }
 }
 
 @utility font-display {
   font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.005em;
 }
 
-/* Scoreboard digits */
-.score-digit {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-  letter-spacing: -0.04em;
+.score-digit { font-variant-numeric: tabular-nums; }
+
+/* Gravier : grain de bruit, sans image à télécharger. */
+.gravier {
+  background-color: var(--color-gravel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .30 0 0 0 0 .26 0 0 0 0 .21 0 0 0 -2.6 1.62'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");
 }
 
-/* Subtle court texture for hero */
-.court-grain {
-  background-image:
-    radial-gradient(ellipse at 18% 20%, rgb(196 165 116 / 14%), transparent 46%),
-    radial-gradient(ellipse at 88% 80%, rgb(30 64 96 / 50%), transparent 42%),
-    radial-gradient(circle at 12% 72%, rgb(196 165 116 / 8%) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 78% 34%, rgb(244 235 216 / 6%) 0 1px, transparent 1.5px);
-  background-size: auto, auto, 18px 18px, 22px 22px;
+/* Madrier : la poutre de bois qui sépare deux pistes. */
+.madrier {
+  height: 9px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 238px, rgb(0 0 0 / 45%) 238px 240px),
+    linear-gradient(180deg, #92684c 0 2px, var(--color-bois) 2px 6px, var(--color-bois-deep) 6px);
+  box-shadow: 0 3px 4px rgb(26 34 51 / 22%);
+}
+
+/* Boules, vues du dessus. */
+.boule {
+  border-radius: 9999px;
+  box-shadow: 3px 5px 6px rgb(26 34 51 / 38%);
+}
+.boule-acier {
+  color: #fff;
+  background:
+    repeating-radial-gradient(circle at 22% 120%, transparent 0 5px, rgb(255 255 255 / 20%) 5px 6px),
+    radial-gradient(circle at 34% 28%, #9aa1ab, #4b525e 45%, #262c37 100%);
+}
+.boule-bleue {
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #4f7fd6, var(--color-volet) 50%, var(--color-volet-deep));
+}
+.boule-bois {
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #b98663, var(--color-bois) 50%, var(--color-bois-deep));
+}
+.boule-craie {
+  color: var(--color-ink);
+  background: var(--color-chalk);
+  box-shadow: 0 0 0 1.5px var(--color-ink-soft);
+}
+.cochonnet {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 34% 28%, #f0757c, #d22f3a 55%, #8d1a22);
+  box-shadow: 2px 3px 3px rgb(26 34 51 / 40%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -126,14 +124,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.paper-page {
-  background: var(--color-paper);
-  color: var(--color-ink);
-}
-
-.paper-page ::selection {
-  background: var(--color-navy-900);
-  color: var(--color-cream);
 }

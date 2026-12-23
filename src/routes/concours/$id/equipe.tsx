@@ -32,7 +32,7 @@ function MonEquipe() {
     <div className="mx-auto max-w-xl space-y-6">
       <div>
         <h2 className="font-display text-3xl">Mon équipe</h2>
-        <p className="mt-1 text-sm text-muted-light">
+        <p className="mt-1 text-sm text-ink-soft">
           Entrez votre numéro d'équipe ou le nom d'un joueur pour voir le prochain match, le terrain et le
           classement.
         </p>
@@ -57,17 +57,17 @@ function MonEquipe() {
       </form>
 
       {submitted && found.data === null && !found.isFetching ? (
-        <p className="rounded-2xl border border-dashed border-cream/15 px-4 py-6 text-sm text-muted-light">
+        <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-sm text-ink-soft">
           Aucune équipe ne correspond. Vérifiez le numéro communiqué à l'inscription.
         </p>
       ) : null}
 
       {found.data ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-cream/10 bg-navy-850 p-5">
+          <div className="rounded-2xl border border-line bg-chalk p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-sand-400">
+                <p className="text-xs text-volet">
                   Équipe n° {found.data.team.number ?? "—"}
                 </p>
                 <h3 className="mt-1 font-display text-2xl">{found.data.team.name}</h3>
@@ -77,7 +77,7 @@ function MonEquipe() {
             <div className="mt-4">
               <TeamLine team={found.data.team} />
             </div>
-            <p className="mt-3 text-sm text-muted-light">
+            <p className="mt-3 text-sm text-ink-soft">
               {found.data.poolLetter ? `Poule ${found.data.poolLetter}` : "Poule non encore tirée"}
               {found.data.standing
                 ? ` · ${found.data.standing.wins} victoire${found.data.standing.wins > 1 ? "s" : ""} · ${found.data.standing.played} matchs`
@@ -92,14 +92,14 @@ function MonEquipe() {
                 teams={snap.data.teams}
                 courts={snap.data.courts}
               />
-              <p className="mt-2 text-sm text-cream/80">
+              <p className="mt-2 text-sm text-ink">
                 Adversaire : {found.data.opponent?.name ?? "à désigner"}
                 {found.data.courtName ? ` · ${found.data.courtName}` : ""}
                 {found.data.nextMatch.scheduledAt ? ` · ${found.data.nextMatch.scheduledAt}` : ""}
               </p>
             </div>
           ) : (
-            <p className="text-sm text-muted-light">Pas encore de match programmé pour cette équipe.</p>
+            <p className="text-sm text-ink-soft">Pas encore de match programmé pour cette équipe.</p>
           )}
         </div>
       ) : null}

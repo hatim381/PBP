@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-cream/8", className)} />;
+  return <div className={cn("animate-pulse rounded-md bg-ink/7", className)} />;
 }

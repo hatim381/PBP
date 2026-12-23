@@ -37,14 +37,14 @@ function JoueursAdmin() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl">Joueurs</h1>
-          <p className="text-sm text-muted-light">Annuaire du club — recherche par nom, téléphone ou licence.</p>
+          <p className="text-sm text-ink-soft">Annuaire du club — recherche par nom, téléphone ou licence.</p>
         </div>
         <Button onClick={() => setEdit({ firstName: "", lastName: "" })}>
           <Plus className="size-4" /> Nouveau joueur
         </Button>
       </div>
       <div className="relative mb-5 max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-light" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
         <Input className="pl-9" placeholder="Rechercher un joueur" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="grid gap-2">
@@ -53,14 +53,14 @@ function JoueursAdmin() {
             key={p.id}
             type="button"
             onClick={() => setEdit(p)}
-            className="flex items-center gap-3 rounded-2xl border border-cream/10 bg-navy-900 px-4 py-3 text-left hover:border-sand-500/30"
+            className="flex items-center gap-3 rounded-2xl border border-line bg-chalk px-4 py-3 text-left hover:border-volet/50"
           >
-            <span className="grid size-10 place-items-center rounded-full bg-sand-500/15 font-display text-sm text-sand-400">
+            <span className="grid size-10 place-items-center rounded-full bg-volet/10 font-display text-sm text-volet">
               {initials(p.firstName, p.lastName)}
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-medium">{fullName(p.firstName, p.lastName)}</p>
-              <p className="truncate text-xs text-muted-light">
+              <p className="truncate text-xs text-ink-soft">
                 {p.club ?? "—"} · {p.licenseNumber ?? "sans licence"} · {p.phone ?? "pas de téléphone"}
               </p>
             </div>

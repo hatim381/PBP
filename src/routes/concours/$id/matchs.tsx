@@ -23,7 +23,7 @@ function Matchs() {
         <button
           type="button"
           onClick={() => setPhase("all")}
-          className={`rounded-full px-3 py-1.5 text-sm ${phase === "all" ? "bg-sand-500 text-navy-900" : "bg-cream/8"}`}
+          className={`rounded-full px-3 py-1.5 text-sm ${phase === "all" ? "bg-volet text-white" : "bg-ink/7"}`}
         >
           Tous
         </button>
@@ -32,7 +32,7 @@ function Matchs() {
             key={p}
             type="button"
             onClick={() => setPhase(p)}
-            className={`rounded-full px-3 py-1.5 text-sm ${phase === p ? "bg-sand-500 text-navy-900" : "bg-cream/8"}`}
+            className={`rounded-full px-3 py-1.5 text-sm ${phase === p ? "bg-volet text-white" : "bg-ink/7"}`}
           >
             {PHASE_LABELS[p]}
           </button>

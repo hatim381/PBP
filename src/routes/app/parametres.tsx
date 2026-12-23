@@ -24,17 +24,17 @@ function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-4xl">Paramètres</h1>
-        <p className="text-sm text-muted-light">Rôles du club. Le premier compte connecté est administrateur.</p>
+        <p className="text-sm text-ink-soft">Rôles du club. Le premier compte connecté est administrateur.</p>
       </div>
-      <div className="rounded-2xl border border-cream/10 bg-navy-900 p-5">
+      <div className="rounded-2xl border border-line bg-chalk p-5">
         <p className="text-sm">
-          Vous êtes connecté en tant que <span className="text-sand-400">{me.data?.role ?? "…"}</span>
+          Vous êtes connecté en tant que <span className="text-volet">{me.data?.role ?? "…"}</span>
           {me.data?.email ? ` · ${me.data.email}` : ""}.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-cream/10">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-chalk">
         <table className="w-full min-w-[28rem] text-sm">
-          <thead className="bg-navy-900 text-[11px] uppercase tracking-wider text-muted-light">
+          <thead className="bg-chalk text-xs text-ink-soft">
             <tr>
               <th className="px-3 py-2 text-left">Membre</th>
               <th className="px-3 py-2 text-left">Rôle</th>
@@ -42,10 +42,10 @@ function SettingsPage() {
           </thead>
           <tbody>
             {(members.data?.members ?? []).map((m) => (
-              <tr key={m.user_id} className="border-t border-cream/8">
+              <tr key={m.user_id} className="border-t border-line">
                 <td className="px-3 py-3">
                   <p>{m.display_name || m.email || m.user_id}</p>
-                  <p className="text-xs text-muted-light">{m.email}</p>
+                  <p className="text-xs text-ink-soft">{m.email}</p>
                 </td>
                 <td className="px-3 py-3">
                   {me.data?.role === "admin" ? (

@@ -4,24 +4,24 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,transform,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand-500/70 disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-base font-semibold transition-[color,background-color,transform,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98]",
   {
     variants: {
       variant: {
-        default: "bg-sand-500 text-navy-900 hover:bg-sand-400",
-        invert: "bg-navy-900 text-cream hover:bg-navy-800",
-        paper: "bg-cream text-navy-900 hover:bg-sand-300",
+        default: "bg-volet text-white hover:bg-volet-deep",
+        invert: "bg-ink text-white hover:bg-volet-deep",
+        paper: "bg-white text-volet-deep hover:bg-gravel",
         outline:
-          "border border-cream/20 bg-transparent text-cream hover:bg-cream/8",
-        ghost: "text-cream/80 hover:bg-cream/8 hover:text-cream",
-        danger: "bg-danger text-danger-fg hover:opacity-90",
-        success: "bg-success text-success-fg hover:opacity-90",
-        link: "text-sand-400 underline-offset-4 hover:underline",
+          "border border-ink/45 bg-chalk text-ink hover:border-volet hover:text-volet",
+        ghost: "text-ink hover:bg-ink/7 hover:text-ink",
+        danger: "bg-brique text-white hover:opacity-90",
+        success: "bg-mousse text-white hover:opacity-90",
+        link: "text-volet underline-offset-4 hover:underline",
       },
       size: {
         default: "h-11 px-4",
-        sm: "h-9 rounded-md px-3 text-xs",
-        lg: "h-12 rounded-lg px-6",
+        sm: "h-9 rounded-md px-3 text-sm",
+        lg: "h-13 px-6 text-lg",
         xl: "h-14 rounded-xl px-8 text-base",
         icon: "size-11",
       },

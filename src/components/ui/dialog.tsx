@@ -11,7 +11,7 @@ export const DialogPortal = DialogPrimitive.Portal;
 export function DialogOverlay({ className, ...props }: ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      className={cn("fixed inset-0 z-50 bg-navy-950/70 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className)}
+      className={cn("fixed inset-0 z-50 bg-ink/55 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0", className)}
       {...props}
     />
   );
@@ -23,13 +23,13 @@ export function DialogContent({ className, children, ...props }: ComponentPropsW
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-cream/12 bg-navy-850 p-5 text-cream shadow-[var(--shadow-soft)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-chalk p-5 text-ink shadow-panel data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-3 top-3 grid size-9 place-items-center rounded-md text-cream/60 hover:bg-cream/8 hover:text-cream">
+        <DialogPrimitive.Close className="absolute right-3 top-3 grid size-9 place-items-center rounded-md text-ink-soft hover:bg-ink/7 hover:text-ink">
           <X className="size-4" />
           <span className="sr-only">Fermer</span>
         </DialogPrimitive.Close>
@@ -47,5 +47,5 @@ export function DialogTitle({ className, ...props }: ComponentPropsWithoutRef<ty
 }
 
 export function DialogDescription({ className, ...props }: ComponentPropsWithoutRef<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn("text-sm text-muted-light", className)} {...props} />;
+  return <DialogPrimitive.Description className={cn("text-sm text-ink-soft", className)} {...props} />;
 }

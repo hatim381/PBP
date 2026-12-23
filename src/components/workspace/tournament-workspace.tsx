@@ -68,9 +68,9 @@ export function TournamentWorkspace({ id }: { id: string }) {
   };
 
   if (snap.isError) {
-    return <p className="text-sm text-danger-fg">Accès réservé aux organisateurs. Connectez-vous avec un compte club.</p>;
+    return <p className="text-sm text-brique">Accès réservé aux organisateurs. Connectez-vous avec un compte club.</p>;
   }
-  if (!snap.data) return <p className="text-sm text-muted-light">Chargement du concours…</p>;
+  if (!snap.data) return <p className="text-sm text-ink-soft">Chargement du concours…</p>;
 
   const data = snap.data;
   const t = data.tournament;
@@ -80,11 +80,11 @@ export function TournamentWorkspace({ id }: { id: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-sand-400">Gestion</p>
+          <p className="text-xs text-volet">Gestion</p>
           <h1 className="font-display text-3xl sm:text-4xl">{t.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <TournamentStatusBadge status={t.status} />
-            <Link to="/concours/$id/live" params={{ id }} className="text-xs text-sand-400 hover:underline">
+            <Link to="/concours/$id/live" params={{ id }} className="text-xs text-volet hover:underline">
               Vue publique
             </Link>
           </div>
@@ -92,7 +92,7 @@ export function TournamentWorkspace({ id }: { id: string }) {
         <StatusActions id={id} status={t.status} onDone={invalidate} />
       </div>
 
-      <div className="flex gap-1 overflow-x-auto rounded-xl border border-cream/10 bg-navy-900 p-1">
+      <div className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-chalk p-1">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -100,7 +100,7 @@ export function TournamentWorkspace({ id }: { id: string }) {
             onClick={() => setTab(item.id)}
             className={cn(
               "h-10 shrink-0 rounded-lg px-3 text-sm font-medium",
-              tab === item.id ? "bg-sand-500 text-navy-900" : "text-cream/70 hover:text-cream",
+              tab === item.id ? "bg-volet text-white" : "text-ink-soft hover:text-ink",
             )}
           >
             {item.label}
@@ -192,13 +192,13 @@ function OverviewPanel({ data }: { data: NonNullable<Awaited<ReturnType<typeof g
         { n: live, l: "Matchs en cours" },
         { n: remaining, l: "Matchs restants" },
       ].map((s) => (
-        <div key={s.l} className="rounded-2xl border border-cream/10 bg-navy-900 p-4">
+        <div key={s.l} className="rounded-2xl border border-line bg-chalk p-4">
           <p className="font-display text-3xl tabular-nums">{s.n}</p>
-          <p className="text-xs text-muted-light">{s.l}</p>
+          <p className="text-xs text-ink-soft">{s.l}</p>
         </div>
       ))}
-      <div className="sm:col-span-2 lg:col-span-4 rounded-2xl border border-cream/10 bg-navy-900 p-5">
-        <p className="text-sm text-muted-light">Statut actuel · {STATUS_LABELS[t.status]}</p>
+      <div className="sm:col-span-2 lg:col-span-4 rounded-2xl border border-line bg-chalk p-5">
+        <p className="text-sm text-ink-soft">Statut actuel · {STATUS_LABELS[t.status]}</p>
         <p className="mt-2 text-sm">{t.rules}</p>
       </div>
     </div>
@@ -240,7 +240,7 @@ function TeamsPanel({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="font-display text-2xl">
           {validated} / {data.tournament.maxTeams}{" "}
-          <span className="text-base font-sans text-muted-light">équipes validées</span>
+          <span className="text-base font-sans text-ink-soft">équipes validées</span>
         </p>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setSoloOpen(true)}>
@@ -271,7 +271,7 @@ function TeamsPanel({
       </div>
       <div className="mb-3 flex flex-wrap gap-2">
         <div className="relative min-w-[12rem] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-light" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
           <Input className="pl-9" placeholder="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {(["all", "pending", "validated", "waitlist", "refused"] as const).map((f) => (
@@ -279,15 +279,15 @@ function TeamsPanel({
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={cn("min-h-11 rounded-full px-3 py-1.5 text-xs", filter === f ? "bg-sand-500 text-navy-900" : "bg-cream/10")}
+            className={cn("min-h-11 rounded-full px-3 py-1.5 text-xs", filter === f ? "bg-volet text-white" : "bg-ink/7")}
           >
             {f === "all" ? "Toutes" : TEAM_STATUS_LABELS[f]}
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-cream/10">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-chalk">
         <table className="w-full min-w-[36rem] text-sm">
-          <thead className="bg-navy-900 text-[11px] uppercase tracking-wider text-muted-light">
+          <thead className="bg-chalk text-xs text-ink-soft">
             <tr>
               <th className="px-3 py-2 text-left">N°</th>
               <th className="px-3 py-2 text-left">Équipe</th>
@@ -298,16 +298,16 @@ function TeamsPanel({
           </thead>
           <tbody>
             {rows.map((team) => (
-              <tr key={team.id} className="border-t border-cream/8">
-                <td className="px-3 py-3 font-mono text-sand-400">{team.number ?? "—"}</td>
+              <tr key={team.id} className="border-t border-line">
+                <td className="px-3 py-3 font-mono text-volet">{team.number ?? "—"}</td>
                 <td className="px-3 py-3 font-medium">{team.name}</td>
-                <td className="px-3 py-3 text-muted-light">
+                <td className="px-3 py-3 text-ink-soft">
                   {team.players.length
-                    ? team.players.map((p) => fullName(p.firstName, p.lastName)).join(" · ")
+                    ? team.players.map((p) => fullName(p.firstName, p.lastName)).join(", ")
                     : "—"}
                   {team.players.length > 0 &&
                     team.players.length < playersPerTeam(data.tournament.teamFormat) && (
-                      <span className="ml-2 text-xs text-warn-fg">incomplète</span>
+                      <span className="ml-2 text-xs text-ambre">incomplète</span>
                     )}
                 </td>
                 <td className="px-3 py-3">
@@ -330,7 +330,7 @@ function TeamsPanel({
                         Promouvoir
                       </Button>
                     )}
-                    <Button size="icon" variant="ghost" aria-label={`Supprimer ${team.name}`} onClick={() => delMut.mutate(team.id)}>
+                    <Button size="icon" variant="ghost" aria-label={`Supprimer ${team.name}`} onClick={() => window.confirm(`Supprimer l'équipe ${team.name} ?`) && delMut.mutate(team.id)}>
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
@@ -443,7 +443,7 @@ function AddTeamDialog({
                 onClick={() => toggle(p.id)}
                 className={cn(
                   "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm",
-                  selected.includes(p.id) ? "bg-sand-500 text-navy-900" : "hover:bg-cream/8",
+                  selected.includes(p.id) ? "bg-volet text-white" : "hover:bg-ink/7",
                 )}
               >
                 <span>{fullName(p.firstName, p.lastName)}</span>
@@ -534,7 +534,7 @@ function SoloDialog({
               onClick={() => setPicked(p.id)}
               className={cn(
                 "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm",
-                picked === p.id ? "bg-sand-500 text-navy-900" : "hover:bg-cream/8",
+                picked === p.id ? "bg-volet text-white" : "hover:bg-ink/7",
               )}
             >
               <span>{fullName(p.firstName, p.lastName)}</span>
@@ -607,9 +607,9 @@ function DrawPanel({
 
   if (locked && data.pools.length) {
     return (
-      <div className="rounded-2xl border border-cream/10 bg-navy-900 p-5">
+      <div className="rounded-2xl border border-line bg-chalk p-5">
         <p className="font-display text-2xl">Tirage verrouillé</p>
-        <p className="mt-2 text-sm text-muted-light">
+        <p className="mt-2 text-sm text-ink-soft">
           Le concours est lancé ou des scores ont déjà été saisis. Les poules et les matchs ne peuvent plus être
           régénérés par accident.
         </p>
@@ -621,7 +621,7 @@ function DrawPanel({
     <div className="space-y-6">
       <div>
         <h2 className="font-display text-3xl">Tirage au sort</h2>
-        <p className="mt-1 text-sm text-muted-light">
+        <p className="mt-1 text-sm text-ink-soft">
           {proposals.data?.teamCount ?? 0} équipes validées · {t.courtCount} terrains
         </p>
       </div>
@@ -636,11 +636,11 @@ function DrawPanel({
             }}
             className={cn(
               "rounded-2xl border p-4 text-left",
-              selected?.id === p.id ? "border-sand-500 bg-sand-500/10" : "border-cream/10 bg-navy-900",
+              selected?.id === p.id ? "border-volet bg-volet/10" : "border-line bg-chalk",
             )}
           >
             <p className="font-display text-xl">{p.label}</p>
-            <p className="mt-1 text-xs text-muted-light">{p.description}</p>
+            <p className="mt-1 text-xs text-ink-soft">{p.description}</p>
           </button>
         ))}
       </div>
@@ -659,13 +659,13 @@ function DrawPanel({
         )}
       </div>
       {preview && (
-        <div className="space-y-4 rounded-2xl border border-sand-500/30 bg-navy-900 p-5">
-          <p className="text-sm text-muted-light">
+        <div className="space-y-4 rounded-2xl border border-volet/50 bg-chalk p-5">
+          <p className="text-sm text-ink-soft">
             Aperçu · {preview.poolCount} poules · {preview.matchCount} matchs. Confirmez pour enregistrer.
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {preview.groups.map((g) => (
-              <div key={g.letter} className="rounded-xl border border-cream/10 p-3">
+              <div key={g.letter} className="rounded-xl border border-line p-3">
                 <p className="mb-2 font-display text-lg">Poule {g.letter}</p>
                 <ul className="space-y-2">
                   {g.teamIds.map((tid) => (
@@ -704,7 +704,7 @@ function PoolsPanel({
     },
     onError: (e: Error) => toast.error(e.message),
   });
-  if (!data.pools.length) return <p className="text-sm text-muted-light">Effectuez d'abord le tirage.</p>;
+  if (!data.pools.length) return <p className="text-sm text-ink-soft">Effectuez d'abord le tirage.</p>;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       {data.pools.map((p) => (
@@ -715,7 +715,7 @@ function PoolsPanel({
               {p.teamIds.map((tid) => {
                 const team = data.teams.find((x) => x.id === tid);
                 return (
-                  <div key={tid} className="flex items-center gap-2 rounded-lg border border-cream/10 px-2 py-1 text-xs">
+                  <div key={tid} className="flex items-center gap-2 rounded-lg border border-line px-2 py-1 text-xs">
                     <span>{team?.name}</span>
                     <Select
                       value={p.id}
@@ -801,7 +801,7 @@ function MatchesPanel({
             <div className="space-y-3">
               <MatchStatusBadge status={active.status} />
               <div className="flex items-center gap-2">
-                <MapPin className="size-3.5 text-muted-light" />
+                <MapPin className="size-3.5 text-ink-soft" />
                 <Select
                   value={active.courtId ?? "none"}
                   onValueChange={(courtId) => {
@@ -874,7 +874,7 @@ function CourtsPanel({
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-light">
+      <p className="text-sm text-ink-soft">
         Vue terrain — tapotez un match pour saisir le score. Idéal le jour du concours.
       </p>
       <CourtBoard courts={data.courts} matches={data.matches} teams={data.teams} />
@@ -884,19 +884,19 @@ function CourtsPanel({
           const live = matches.filter((m) => m.status === "live");
           const next = matches.filter((m) => m.status === "upcoming").slice(0, 2);
           return (
-            <section key={court.id} className="rounded-2xl border border-cream/10 bg-navy-900 p-4">
+            <section key={court.id} className="rounded-2xl border border-line bg-chalk p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-display text-xl">{court.name}</h3>
                 {live.length > 0 && (
-                  <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-live">
-                    <span className="size-1.5 animate-pulse rounded-full bg-live" />
+                  <span className="inline-flex items-center gap-1.5 text-xs text-brique">
+                    <span className="size-1.5 animate-pulse rounded-full bg-brique" />
                     En cours
                   </span>
                 )}
               </div>
               <div className="space-y-2">
                 {live.length === 0 && next.length === 0 && (
-                  <p className="text-xs text-muted-light">Libre</p>
+                  <p className="text-xs text-ink-soft">Libre</p>
                 )}
                 {[...live, ...next].map((m) => (
                   <MatchCard
@@ -933,8 +933,8 @@ function CourtsPanel({
       <div className="space-y-3">
         <h3 className="font-display text-xl">Affecter un match</h3>
         {upcoming.slice(0, 12).map((m) => (
-          <div key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-cream/10 px-3 py-2">
-            <MapPin className="size-4 text-sand-400" aria-hidden />
+          <div key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line px-3 py-2">
+            <MapPin className="size-4 text-volet" aria-hidden />
             <span className="min-w-0 flex-1 text-sm">
               {(data.teams.find((t) => t.id === m.team1Id)?.name ?? "—") + " – " + (data.teams.find((t) => t.id === m.team2Id)?.name ?? "—")}
             </span>
@@ -1004,7 +1004,7 @@ function RankingPanel({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-light">
+        <p className="text-sm text-ink-soft">
           {unfinished ? `${unfinished} matchs de poule restants.` : "Poules terminées — les équipes sablées sont qualifiées."}
         </p>
         {!hasKo && (

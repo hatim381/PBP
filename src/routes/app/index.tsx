@@ -23,9 +23,9 @@ function Dashboard() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-sand-400">PBP Concours</p>
+          <p className="text-xs text-volet">PBP Concours</p>
           <h1 className="font-display text-4xl">Tableau de bord</h1>
-          <p className="mt-1 text-sm text-muted-light">
+          <p className="mt-1 text-sm text-ink-soft">
             {me.data ? `${me.data.displayName ?? "Organisateur"} · ${me.data.role}` : "Espace club"}
           </p>
         </div>
@@ -43,19 +43,19 @@ function Dashboard() {
           { icon: Radio, n: dash.data?.matchesLive ?? "—", l: "En cours" },
           { icon: Dices, n: dash.data?.activeTournaments ?? "—", l: "Concours actifs" },
         ].map((s) => (
-          <div key={s.l} className="rounded-2xl border border-cream/10 bg-navy-900 p-4">
-            <s.icon className="size-4 text-sand-400" aria-hidden />
+          <div key={s.l} className="rounded-2xl border border-line bg-chalk p-4">
+            <s.icon className="size-4 text-volet" aria-hidden />
             <p className="mt-3 font-display text-3xl tabular-nums">{s.n}</p>
-            <p className="text-xs text-muted-light">{s.l}</p>
+            <p className="text-xs text-ink-soft">{s.l}</p>
           </div>
         ))}
       </div>
 
       {active ? (
-        <section className="rounded-2xl border border-sand-500/25 bg-navy-900 p-5">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-sand-400">Concours actif</p>
+        <section className="rounded-2xl border border-volet/50 bg-chalk p-5">
+          <p className="text-xs text-volet">Concours actif</p>
           <h2 className="mt-1 font-display text-2xl">{active.name}</h2>
-          <p className="mt-1 text-sm text-muted-light">
+          <p className="mt-1 text-sm text-ink-soft">
             {active.validatedCount} équipes · {active.matchesDone}/{active.matchCount} matchs · {active.matchesLive} en
             cours
           </p>
@@ -103,18 +103,18 @@ function Dashboard() {
               key={t.id}
               to="/app/concours/$id"
               params={{ id: t.id }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream/10 bg-navy-900 p-5 hover:border-sand-500/40"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-chalk p-5 hover:border-volet/50"
             >
               <div>
                 <p className="font-display text-xl">{t.name}</p>
-                <p className="text-xs text-muted-light">
+                <p className="text-xs text-ink-soft">
                   {formatDateShort(t.date)} · {t.validatedCount}/{t.maxTeams} équipes · {t.matchesDone}/{t.matchCount}{" "}
                   matchs
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <TournamentStatusBadge status={t.status} />
-                <ArrowRight className="size-4 text-sand-400" />
+                <ArrowRight className="size-4 text-volet" />
               </div>
             </Link>
           ))}
