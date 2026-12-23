@@ -187,15 +187,24 @@ function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
   let last = 0;
   let idle = 0;
   let visible = true;
+  let movedBefore = false;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  // `raf` reste non nul pendant la boucle : controls.update() émet « change », qui
+  // appelle wake(). Remis à zéro trop tôt, chaque image en programmerait deux.
   const loop = (now: number) => {
-    raf = 0;
     const dt = Math.min((now - last) / 1000, 0.25);
     last = now;
     let busy = controls.update();
-    for (const f of ticks) if (f(dt, now / 1000)) busy = true;
+    let moved = false;
+    for (const f of ticks) if (f(dt, now / 1000)) moved = true;
+    // Les ombres ne changent que si un objet bouge, pas quand on tourne autour.
+    if (moved || movedBefore) renderer.shadowMap.needsUpdate = true;
+    movedBefore = moved;
+    busy ||= moved;
     renderer.render(scene, camera);
     idle = busy ? 0 : idle + 1;
-    if (visible && idle < 20) raf = requestAnimationFrame(loop);
+    raf = visible && idle < 20 ? requestAnimationFrame(loop) : 0;
   };
   /** Relance le rendu ; la boucle s'arrête seule quand plus rien ne bouge. */
   const wake = () => {
@@ -252,9 +261,9 @@ function createStage(host: HTMLElement, opts: { wheelZoom: boolean }) {
       wake();
     },
     dispose() {
+      visible = false;
       cancelAnimationFrame(raf);
       raf = -1;
-      visible = false;
       ro.disconnect();
       io.disconnect();
       controls.dispose();
@@ -732,6 +741,7 @@ export async function mountCalendar(
     select,
     showMiqaats(on) {
       for (const it of items) if (it.miqaat) it.mesh.visible = on;
+      stage.renderer.shadowMap.needsUpdate = true;
       stage.wake();
     },
     zoom: stage.zoom,
@@ -817,6 +827,7 @@ export async function mountTerrain(
   let best: number | null = null;
 
   const newRound = () => {
+    stage.renderer.shadowMap.needsUpdate = true;
     for (const b of bodies.splice(decoCount)) scene.remove(b.m);
     jack = add(std(COLORS.brique, 0.35), RJ, 0.12);
     jack.m.position.set(LX + (Math.random() - 0.5) * 1.6, RJ, start.z - 7 - Math.random() * 3);

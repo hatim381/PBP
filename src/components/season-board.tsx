@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   AG,
   ALL_EVENTS,
+  MIQAATS,
   SEASON,
   byMonth,
   daysInMonth,
@@ -112,7 +113,7 @@ export function SeasonBoard({ today, tournaments }: { today: string; tournaments
   return (
     <div>
       {state === "flat" ? (
-        <FlatBoard today={today} selected={selected} next={next} onPick={pick} />
+        <FlatBoard today={today} selected={selected} next={next} onPick={pick} miqaats={miqaats} />
       ) : (
         <div className="relative overflow-hidden bg-[#e9edf0]">
           <div ref={host} className="h-[min(78vh,40rem)] min-h-[27rem] w-full" />
@@ -200,11 +201,13 @@ function FlatBoard({
   selected,
   next,
   onPick,
+  miqaats,
 }: {
   today: string;
   selected: SeasonEvent;
   next: SeasonEvent;
   onPick: (id: string) => void;
+  miqaats: boolean;
 }) {
   return (
     <div className="gravier" role="group" aria-label="Calendrier de la saison, une piste par mois">
@@ -218,7 +221,23 @@ function FlatBoard({
                 {monthLabel(ym)}
               </p>
               <div className="relative h-16 flex-1 sm:h-[4.75rem]">
-                {events.map((e, i) => {
+                {miqaats
+                    ? MIQAATS.filter((m) => m.date.startsWith(ym)).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          aria-label={`${eventDate(m)}, miqaat, ${m.title}`}
+                          aria-pressed={selected.id === m.id}
+                          onClick={() => onPick(m.id)}
+                          style={{ left: `${((Number(m.date.slice(8)) - 0.5) / days) * 100}%` }}
+                          className={cn(
+                            "pierre absolute top-0.5 size-2.5 -translate-x-1/2 sm:size-4",
+                            selected.id === m.id && "scale-150",
+                          )}
+                        />
+                      ))
+                    : null}
+                  {events.map((e, i) => {
                   const day = Number(e.date.slice(8));
                   const look = LOOK[e.kind];
                   const span = e.end ? Number(e.end.slice(8)) - day : 0;
